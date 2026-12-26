@@ -2,7 +2,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Liaison — réglages</title>
 <link rel="stylesheet" href="./da.css">
-<script src="./i18n-en.js"></script>
+<script src="./langue.js"></script>
 <script src="./i18n.js"></script>
 <script src="./carte.js"></script>
 <style>
@@ -1642,6 +1642,34 @@ svg.bande .ax{font-family:var(--m);font-size:10px;fill:var(--ink2)}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:4px}
 ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 38%,transparent)}
+
+.pans{padding-top:5px}   /* le haut des capitales etait rogne */
+/* Petit ecran (portable en 150 %) : l'en-tete, les quatre tuiles et la
+   rangee d'onglets prenaient toute la fenetre, et le contenu du
+   panneau commencait sous le pli. Les tuiles tiennent sur une ligne,
+   leur detail se tait, et le panneau est visible d'emblee. */
+@media(max-width:820px),(max-height:560px){
+  .wrap{padding-top:16px}
+  p.sub{visibility:hidden;height:0;margin:0 0 16px}
+  .bandeau{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+  .tuile{padding:8px 10px;border-radius:10px;min-height:0}
+  .tuile .ts{display:none}
+  .tuile b{font-size:16px}
+  .rail{scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+}
+
+/* Mat, comme le widget : un aplat dit la meme chose qu'un degrade,
+   sans attirer l'oeil. */
+:root,:root[data-theme="nuit"]{--lzHalo:none}
+body{background:var(--paper)}
+body::before,body::after{display:none}
+button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not(.f):not(.voffre):not(.dur):not(.rechl){background:var(--blue)}
+button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not(.f):not(.voffre):not(.dur):not(.rechl):hover{background:var(--blue2);transform:none}
+.rnav[aria-current="true"]::before{background:var(--blue)}
+.tuile::before,.etat::before,.etat[data-etat="ok"]::before{background:var(--blue)}
+.etat,.etat[data-etat],.ctxviz,.carte{background:var(--card)}
+#libAnaBar,.jauge:not([data-fini]) #libAnaBar,.ana .barre i,.adn .ar .bb i,.crans span.on{background:var(--blue)}
 </style></head><body><div class="wrap">
 
 <h1><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.4 3.4 10 12l-6.6 8.6" stroke="var(--blue)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.6 3.4 14 12l6.6 8.6" stroke="var(--rose)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg> Liaison</h1>
@@ -1651,6 +1679,8 @@ svg.bande .ax{font-family:var(--m);font-size:10px;fill:var(--ink2)}
 <div class="langsw" id="langSw" role="group" aria-label="Langue · Language" data-no-i18n>
   <button type="button" class="f" data-l="fr" title="Français">FR</button>
   <button type="button" class="f" data-l="en" title="English">EN</button>
+  <button type="button" class="f" data-l="it" title="Italiano">IT</button>
+  <button type="button" class="f" data-l="es" title="Español">ES</button>
 </div>
 <p class="sub">Réglages. Tout reste sur cette machine.</p>
 
@@ -1926,6 +1956,8 @@ svg.bande .ax{font-family:var(--m);font-size:10px;fill:var(--ink2)}
       <option value="auto">Automatique (système) · Automatic (system)</option>
       <option value="fr">Français</option>
       <option value="en">English</option>
+      <option value="it">Italiano</option>
+      <option value="es">Español</option>
     </select>
 
     <label>Comportement</label>
@@ -2011,7 +2043,7 @@ svg.bande .ax{font-family:var(--m);font-size:10px;fill:var(--ink2)}
         <input type="text" id="soirNom" placeholder="Mariage Léa &amp; Sam" data-brut>
         <div class="two">
           <div><label for="soirDate">Date</label><input type="date" id="soirDate"></div>
-          <div><label for="soirLieu">Lieu</label><input type="text" id="soirLieu" placeholder="Domaine du Bois" data-brut></div>
+          <div><label for="soirLieu">Lieu</label><input type="text" id="soirLieu" placeholder="Villa Aurora" data-brut></div>
         </div>
         <label>Durée annoncée</label>
         <div class="durees" id="soirDurees">
@@ -2627,7 +2659,7 @@ async function renderPack() {
   const H = p.hours || [];
   $('#moments').innerHTML = (p.moments || []).map(m =>
     '<li><i>' + esc(H[m.at] || '') + '</i><div><b>' + esc(m.label) + '</b><span>' + esc(m.brief) + '</span></div></li>').join('');
-  $('#packTips').textContent = p.tips || '';
+  $('#packTips').innerHTML = (p.tips || '').split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])/).map(x => '<span>' + esc(x) + '</span>').join(' ');
   try { ctxCourbe(p); } catch (e) { $('#ctxCourbe').innerHTML = ''; }
   const dna = p.dna || {}, avoid = p.avoid || [];
   const av = new Set(avoid);
@@ -3258,7 +3290,7 @@ $('#goutOublier').onclick = async () => {
   renderGout();
 };
 renderGout();
-setInterval(renderGout, 20000);
+setInterval(() => { if (!document.hidden) renderGout(); }, 20000);
 
 /* ------------------------------------------------------------
    Ou en est ma version : une ligne, un point.
@@ -3314,7 +3346,11 @@ let GEN = { aimes: [], evites: [] };
 const lignes = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean);
 
 /* ---------- SOIREE 1.8 : dire une date comme un DJ la dit ---------- */
-const LOCD = () => (/[?&]lang=en\b/.test(location.search) || String(document.documentElement.lang || 'fr').slice(0, 2) === 'en') ? 'en-GB' : 'fr-FR';
+const LANGUE_PAGE = (/[?&]lang=(en|it|es)\b/.exec(location.search) || [0, 'fr'])[1];
+/* Une phrase ecrite dans un champ protege (data-brut), ou melee a un
+   nom de soiree : l'observateur ne la touche pas, on la traduit ici. */
+const DIT = s => { const T = window.LiaisonT; const r = T ? T.traduire(s) : null; return r == null ? s : r; };
+const LOCD = () => ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT', es: 'es-ES' }[LANGUE_PAGE]);
 function jourDe(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
   if (!m) return null;
@@ -3329,9 +3365,14 @@ function quandDit(s) {
   const n = Math.round((d - a) / 86400e3);
   /* En anglais, la phrase est ecrite directement : « dans 6 jours »
      passait au traducteur mot par mot et sortait « dans 6 days ». */
-  const en = LOCD() === 'en-GB';
-  const court = n === 0 ? (en ? 'tonight' : 'ce soir') : n === 1 ? (en ? 'tomorrow' : 'demain') : n === -1 ? (en ? 'yesterday' : 'hier')
-    : n > 1 ? (en ? 'in ' + n + ' days' : 'dans ' + n + ' jours') : (en ? (-n) + ' days ago' : 'il y a ' + (-n) + ' jours');
+  const k = Math.abs(n);
+  const M = {
+    fr: ['ce soir', 'demain', 'hier', 'dans ' + k + ' jours', 'il y a ' + k + ' jours'],
+    en: ['tonight', 'tomorrow', 'yesterday', 'in ' + k + ' days', k + ' days ago'],
+    it: ['stasera', 'domani', 'ieri', 'tra ' + k + ' giorni', k + ' giorni fa'],
+    es: ['esta noche', 'mañana', 'ayer', 'en ' + k + ' días', 'hace ' + k + ' días']
+  }[LANGUE_PAGE];
+  const court = n === 0 ? M[0] : n === 1 ? M[1] : n === -1 ? M[2] : n > 1 ? M[3] : M[4];
   return {
     n: n, court: court,
     date: maj1(d.toLocaleDateString(LOCD(), { weekday: 'long', day: 'numeric', month: 'long' })),
@@ -3400,7 +3441,7 @@ function soirHeroRendre() {
     const aucune = !SOIR.liste.length;
     H.dataset.etat = 'info';
     $('#soirHeroK').textContent = aucune ? 'Aucune fiche' : 'Aucune date à venir';
-    $('#soirHeroV').textContent = aucune ? 'Prépare ta prochaine soirée' : 'Pose ta prochaine date';
+    $('#soirHeroV').textContent = DIT(aucune ? 'Prépare ta prochaine soirée' : 'Pose ta prochaine date');
     $('#soirHeroS').innerHTML = aucune
       ? 'Nom, date, lieu, ce que le client veut et refuse. <b class="lu">Tu l\'actives en arrivant : tout bascule d\'un coup.</b>'
       : 'La plupart des soirées se ressemblent : <b class="lu">duplique</b> une fiche passée, change la date, c\'est prêt.';
@@ -3413,7 +3454,7 @@ function soirHeroRendre() {
   const q = quandDit(f.date);
   const lieu = [f.lieu, evtLabel(f.evenement)].filter(Boolean).join(' · ');
   const P = pretDe(f, ANA[f.id]);
-  $('#soirHeroV').textContent = f.nom || 'Soirée sans nom';
+  $('#soirHeroV').textContent = f.nom || DIT('Soirée sans nom');
   if (act) {
     H.dataset.etat = 'ok'; H.setAttribute('data-vivant', '');
     $('#soirHeroK').textContent = 'En cours' + (q.n === 0 ? ' · ce soir' : '');
@@ -4029,7 +4070,7 @@ $('#srcFix').onclick = () => {
   MIX.statut = null;
   mixRendre();
 };
-setInterval(renderApps, 5000);
+setInterval(() => { if (!document.hidden) renderApps(); }, 5000);
 $('#source').onchange = () => { renderSrcOpts(); window.liaison.setConfig({ source: $('#source').value }); MIX.statut = null; mixRendre(); };
 $('#drop').oninput = () => $('#dropv').textContent = $('#drop').value + ' %';
 
@@ -4038,7 +4079,7 @@ $('#optLangue').onchange = () => window.liaison.setConfig({ langue: $('#optLangu
    systeme en automatique) et fixe un choix explicite quand on la
    touche. Changer recharge les fenetres dans la nouvelle langue. */
 (function () {
-  const actuelle = LOCD() === 'en-GB' ? 'en' : 'fr';
+  const actuelle = LANGUE_PAGE;
   document.querySelectorAll('#langSw button[data-l]').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.l === actuelle));
     b.onclick = () => {
@@ -4134,7 +4175,7 @@ function ligneMorceau(x) {
    se rejoue pas et n'a pas de tracklist. */
 let SETS = [];
 function setLibelle(s) {
-  return (s.name || 'Session') + ' — ' + dateCourte(s.at) + ' · ' + s.n + ' titre' + (s.n > 1 ? 's' : '');
+  return (s.name || 'Session') + ' — ' + dateCourte(s.at) + ' · ' + DIT(s.n + ' titre' + (s.n > 1 ? 's' : ''));
 }
 async function setsRecharger() {
   let l = [];
@@ -4283,7 +4324,7 @@ $('#reqList').addEventListener('click', async e => {
 window.liaison.on('invites', afficherSession);
 window.liaison.on('requests', () => { if (INV.ouvert) refreshReq(); });
 window.liaison.on('now', () => { if (INV.ouvert) setTimeout(refreshReq, 400); });
-setInterval(() => { if (INV.ouvert) refreshReq(); }, 8000);
+setInterval(() => { if (INV.ouvert && !document.hidden) refreshReq(); }, 8000);
 
 ['optNow', 'optLocal'].forEach(id => $('#' + id).onchange = () => window.liaison.setConfig({
   guestNow: $('#optNow').checked, guestMode: $('#optLocal').checked ? 'local' : 'auto'
@@ -4484,7 +4525,7 @@ async function renderTracklist() {
   const E = $('#tlEtat');
   if (!id) {
     TL = null; E.dataset.etat = 'info';
-    $('#tlEtatV').textContent = 'Aucune soirée';
+    $('#tlEtatV').textContent = DIT('Aucune soirée');
     $('#tlState').textContent = 'Joue une soirée : la tracklist s\'écrit toute seule, à la minute.';
     $('#tlListe').innerHTML = ''; $('#tlPill').textContent = '—'; $('#tlCopy').disabled = true;
     return;
@@ -4578,19 +4619,19 @@ async function dbAfficher() {
   catch (e) { $('#dbTexte').textContent = 'Impossible de lire cette soirée.'; return; }
   $('#dbOut').hidden = true;
   if (!r) {
-    dbEtat('info', 'Débrief', 'Rien à montrer', 'Aucune soirée enregistrée pour l\'instant. Le débrief se remplit tout seul pendant que tu joues.');
+    dbEtat('info', 'Débrief', DIT('Rien à montrer'), 'Aucune soirée enregistrée pour l\'instant. Le débrief se remplit tout seul pendant que tu joues.');
     $('#dbPill').textContent = 'rien à montrer';
     return;
   }
   if (r.locked) {
-    dbEtat('att', 'Débrief · Résident', 'Réservé à Résident', esc(r.error) + ' <a href="#" id="dbPlans" class="lien">Voir les formules</a>');
+    dbEtat('att', 'Débrief · Résident', DIT('Réservé à Résident'), esc(r.error) + ' <a href="#" id="dbPlans" class="lien">Voir les formules</a>');
     $('#dbPill').textContent = 'Résident'; $('#dbPill').className = 'pill';
     const a = $('#dbPlans');
     if (a) a.onclick = ev => { ev.preventDefault(); window.liaison.openLicence('plans'); };
     return;
   }
   if (r.court) {
-    dbEtat('info', 'Débrief', 'Trop court', 'Cette soirée ne compte que <b class="lu">' + r.morceaux + '</b> morceau(x). ' +
+    dbEtat('info', 'Débrief', DIT('Trop court'), 'Cette soirée ne compte que <b class="lu">' + r.morceaux + '</b> morceau(x). ' +
       'Il en faut au moins trois pour que les chiffres veuillent dire quelque chose.');
     return;
   }
@@ -4649,7 +4690,7 @@ function carteOpts() {
   return {
     format: ($('#carteFmt .f.on') || {}).dataset ? $('#carteFmt .f.on').dataset.f : 'story',
     nom: $('#carteNom').checked, titres: $('#carteTitres').checked,
-    dj: $('#carteDj').value.trim().slice(0, 40), en: LOCD() === 'en-GB',
+    dj: $('#carteDj').value.trim().slice(0, 40), lang: LANGUE_PAGE,
     attendu: CARTE ? CARTE.attendu : null
   };
 }
@@ -4735,7 +4776,7 @@ function rjEtatRendre() {
   if (!aLeRejeu()) {
     E.dataset.etat = 'att';
     $('#rjEtatK').textContent = 'Rejouer · Résident';
-    $('#rjEtatV').textContent = 'Réservé à Résident';
+    $('#rjEtatV').textContent = DIT('Réservé à Résident');
     $('#replayState').innerHTML = 'Le rejeu de set fait partie de <b class="lu">Résident</b> et <b class="lu">Collectif</b>. <a href="#" class="lien" id="rjPlans">Voir les formules</a>';
     const a = $('#rjPlans'); if (a) a.onclick = ev => { ev.preventDefault(); window.liaison.openLicence('plans'); };
     $('#replay').disabled = true;
@@ -4745,7 +4786,7 @@ function rjEtatRendre() {
   if (!$('#rjRes').hidden) return;
   E.dataset.etat = 'info';
   $('#rjEtatK').textContent = 'Rejouer';
-  $('#rjEtatV').textContent = s ? s.name || 'Session' : 'Aucun set';
+  $('#rjEtatV').textContent = s ? s.name || 'Session' : DIT('Aucun set');
   $('#replayState').innerHTML = s
     ? '<span class="lu">' + s.n + ' morceaux</span> · <span>' + esc(dateCourte(s.at)) + '</span><br><span>Liaison garde le vivier et refait l\'ordre : jamais le même enchaînement deux fois.</span>'
     : 'Joue une soirée : son vivier pourra être rejoué, dans un autre ordre.';
@@ -4807,7 +4848,7 @@ async function autourOuvrir(id) {
     if (a('rejCard')) rjEtatRendre();
     if (a('debriefCard')) {
       if (aLeRejeu() && SETS.length) dbAfficher();
-      else if (!SETS.length) dbEtat('info', 'Débrief', 'Rien à montrer', 'Aucune soirée enregistrée pour l\'instant. Le débrief se remplit tout seul pendant que tu joues.');
+      else if (!SETS.length) dbEtat('info', 'Débrief', DIT('Rien à montrer'), 'Aucune soirée enregistrée pour l\'instant. Le débrief se remplit tout seul pendant que tu joues.');
       else { $('#dbVoir').hidden = false; dbEtat('info', 'Débrief', SETS[0].name || 'Session', 'Tes chiffres de la soirée : courbe, tempo, harmonie, demandes. Clique <b class="lu">Voir le débrief</b>.'); }
     }
   }
@@ -5032,7 +5073,7 @@ function aaReleve(k) {
   if (!k.depuis) return '';
   const d = new Date(k.depuis);
   const quand = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
-              + (window.enAnglais && window.enAnglais() ? ' at ' : ' à ')
+              + ({ fr: ' à ', en: ' at ', it: ' alle ', es: ' a las ' }[LANGUE_PAGE])
               + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   /* La phrase dit TOUJOURS ou en est la garde. « Gardé sur cet
      ordinateur » est la confirmation qu'on peut fermer l'app sans
@@ -5249,7 +5290,7 @@ window.liaison.on('app', () => renderApps());
   if (C.libraryCount != null) LIB.n = C.libraryCount;
   libRendre();
   renderLic(C.license);
-  $('#optLangue').value = ['fr', 'en'].includes(C.config.langue) ? C.config.langue : 'auto';
+  $('#optLangue').value = ['fr', 'en', 'it', 'es'].includes(C.config.langue) ? C.config.langue : 'auto';
   $('#optNow').checked = C.config.guestNow !== false;
   $('#optLocal').checked = C.config.guestMode === 'local';
   $('#optCool').value = C.config.guestCooldown != null ? C.config.guestCooldown : 90;
@@ -5401,12 +5442,14 @@ function cliCote(side) {
   $('#cliAdd').textContent = CLI.side === 'banned' ? 'Ajouter aux refus' : 'Ajouter à la liste';
   /* Un champ de saisie n'est jamais traduit (i18n.js) : son exemple
      est donc ecrit ici dans les deux langues. */
-  const en = LOCD() === 'en-GB';
+  const EX = {
+    fr: ['Ce qu\'il ne veut surtout pas entendre, une ligne par titre : ', 'Colle sa liste, une ligne par titre : ', '… ou un lien de playlist Spotify, ou un export CSV'],
+    en: ['What they really don\'t want to hear, one track per line: ', 'Paste their list, one track per line: ', '… or a Spotify playlist link, or a CSV export'],
+    it: ['Quello che non vuole proprio sentire, un titolo per riga: ', 'Incolla la sua lista, un titolo per riga: ', '… oppure un link a una playlist Spotify, o un export CSV'],
+    es: ['Lo que no quiere oír de ninguna manera, un tema por línea: ', 'Pega su lista, un tema por línea: ', '… o un enlace a una playlist de Spotify, o un export CSV']
+  }[LANGUE_PAGE];
   $('#cliBox').placeholder = CLI.side === 'banned'
-    ? (en ? 'What they really don\'t want to hear, one track per line: Rick Astley - Never Gonna Give You Up'
-          : 'Ce qu\'il ne veut surtout pas entendre, une ligne par titre : Rick Astley - Never Gonna Give You Up')
-    : (en ? 'Paste their list, one track per line: Daft Punk - Get Lucky\n… or a Spotify playlist link, or a CSV export'
-          : 'Colle sa liste, une ligne par titre : Daft Punk - Get Lucky\n… ou un lien de playlist Spotify, ou un export CSV');
+    ? EX[0] + 'Rick Astley - Never Gonna Give You Up' : EX[1] + 'Daft Punk - Get Lucky\n' + EX[2];
 }
 $('#cliSeg').addEventListener('click', e => { const b = e.target.closest('button[data-side]'); if (b) cliCote(b.dataset.side); });
 cliCote('wanted');

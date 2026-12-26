@@ -983,3 +983,20 @@ prix tout en facturant le nouveau.
 - **Une animation de hauteur par fenetre** (`tweens`, WeakMap) : partagee, elle laissait la fenetre d'accueil trop courte au premier lancement.
 - **Identifiant de soiree unique** meme dans la meme milliseconde (`session.js`, `test-bilan-soiree`).
 - L'essai se tait pendant qu'un morceau tourne tant qu'il reste plus de deux jours.
+
+### Quatre langues
+
+- `src/ui/langue.js` charge le seul dictionnaire utile (`?lang=` dans l'adresse de la fenetre). `i18n-it.js` et `i18n-es.js` ont les memes cles que `i18n-en.js` ; une phrase absente retombe sur l'anglais, jamais sur le francais.
+- `[o|i]` dans une traduction : singulier ou pluriel, selon la premiere valeur de la phrase.
+- Le premier lancement suit la langue du systeme (fr, en, it, es ; anglais sinon). Le reglage est dans « Logiciel DJ » et en haut des reglages.
+- Un texte pose dans un champ `data-brut` n'est pas vu par l'observateur : le traduire avec `DIT()` (settings.html).
+- La page des invites (`invites.html`) suit la langue du TELEPHONE, pas celle du DJ. Sa copie en ligne est `liaison-web/public/d.html`.
+- Toute nouvelle phrase s'ajoute dans les trois dictionnaires. `build/test-anglais.js` rend le widget dans chaque langue et echoue s'il reste du francais.
+
+### Au repos, le widget ne coute rien
+
+Le curseur de position avait une transition de 0,5 s relancee toutes les 0,5 s : la fenetre redessinait 60 fois par seconde toute la nuit, a cote du logiciel de mix (environ 6 % d'un coeur dans la mesure de test, 0,3 % apres). Le point « en direct » s'anime en transform et opacite, le rebours ne reecrit que son chiffre, et rien ne tourne quand la fenetre est masquee. Test temoin 13 dans `build/test-widget.js`.
+
+### Clavier du widget
+
+Cmd/Ctrl + F cherche, Echap referme ce qui est ouvert, les fleches passent d'une proposition a l'autre, Entree copie. Tests 14 a 14quinquies.

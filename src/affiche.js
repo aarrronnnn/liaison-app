@@ -5,13 +5,19 @@
    en PDF, les bancs la rendent dans Chromium.
    ============================================================ */
 function htmlAffiche(o) {
-  const en = !!o.en, svg = o.svg, local = !!o.local, police = o.police;
+  const svg = o.svg, local = !!o.local, police = o.police;
   const nom = String(o.nom || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const T = en
-    ? { h: 'Request a song', s: 'Scan with your phone camera — pick a track, the DJ sees it.', p: 'No app, no account.',
-        c: 'Request<br>a song', local: 'Connect to the venue Wi-Fi first.' }
-    : { h: 'Demande ton morceau', s: 'Scanne avec l\'appareil photo — choisis un titre, le DJ le voit.', p: 'Sans appli, sans compte.',
-        c: 'Demande<br>ton morceau', local: 'Connecte-toi d\'abord au Wi-Fi du lieu.' };
+  const MOTS = {
+    fr: { h: 'Demande ton morceau', s: 'Scanne avec l\'appareil photo, choisis un titre, le DJ le voit.', p: 'Sans appli, sans compte.',
+          c: 'Demande<br>ton morceau', local: 'Connecte-toi d\'abord au Wi-Fi du lieu.' },
+    en: { h: 'Request a song', s: 'Scan with your phone camera, pick a track, the DJ sees it.', p: 'No app, no account.',
+          c: 'Request<br>a song', local: 'Connect to the venue Wi-Fi first.' },
+    it: { h: 'Chiedi il tuo brano', s: 'Inquadra con la fotocamera, scegli un titolo, il DJ lo vede.', p: 'Senza app, senza account.',
+          c: 'Chiedi<br>il tuo brano', local: 'Prima collegati al Wi-Fi del locale.' },
+    es: { h: 'Pide tu tema', s: 'Escanea con la cámara, elige un título, el DJ lo ve.', p: 'Sin app, sin cuenta.',
+          c: 'Pide<br>tu tema', local: 'Conéctate primero al Wi-Fi del local.' }
+  };
+  const T = MOTS[o.lang] || MOTS[o.en ? 'en' : 'fr'];
   const marque = '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M3.4 3.4 10 12l-6.6 8.6" stroke="#1F35D8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.6 3.4 14 12l6.6 8.6" stroke="#E8402A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="#141518"/></svg>';
   const chevalet = '<div class="ch"><div class="chq">' + svg + '</div><div class="cht">' + T.c + '</div>' +
     (nom ? '<div class="chn">' + nom + '</div>' : '') + '<div class="chm">' + marque + '<span>LIAISON</span></div></div>';

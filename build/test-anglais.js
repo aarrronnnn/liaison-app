@@ -52,6 +52,23 @@ verifier('une phrase inconnue n\'est pas massacree', T.traduire('Around the Worl
   verifier('dictionnaire fourni (plus de 1 300 phrases)', Object.keys(EN).length > 1300, Object.keys(EN).length);
 }
 
+/* ---------- 2bis. l'italien et l'espagnol ---------- */
+const AUTRES = { it: require('../src/ui/i18n-it.js'), es: require('../src/ui/i18n-es.js') };
+for (const [l, D] of Object.entries(AUTRES)) {
+  const X = I.creer(D, l, EN);
+  const mauvais = [];
+  for (const [k, v] of Object.entries(D)) {
+    const pk = new Set((k.match(/\{\d+\}/g) || []));
+    for (const p of (v.match(/\{\d+\}/g) || [])) if (!pk.has(p)) mauvais.push(k + ' → ' + p);
+    if (!(k in EN)) mauvais.push(k + ' inconnue en anglais');
+  }
+  verifier(l + ' : ' + Object.keys(D).length + ' phrases, chaque {n} existe', mauvais.length === 0 && Object.keys(D).length > 1850, mauvais.slice(0, 3).join(' | '));
+  verifier(l + ' : les nombres gardent leur virgule', X.traduire('121,4') == null && X.traduire('4,95 €') == null);
+  const un = X.traduire('1 jour'), deux = X.traduire('3 jours');
+  verifier(l + ' : singulier et pluriel', un === (l === 'it' ? '1 giorno' : '1 día') && deux === (l === 'it' ? '3 giorni' : '3 días'), un + ' / ' + deux);
+  verifier(l + ' : un titre inconnu n\'est pas touche', X.traduire('Around the World') == null);
+}
+
 /* ---------- 3. le vrai widget, en anglais ---------- */
 let chromium = null;
 try { chromium = require('playwright').chromium; } catch (e) { try { chromium = require('playwright-core').chromium; } catch (e2) {} }
@@ -69,11 +86,12 @@ try { chromium = require('playwright').chromium; } catch (e) { try { chromium = 
   const debut = src.indexOf('await p.addInitScript(');
   const finI = src.indexOf('}, { styles: STYLES });', debut);
   const init = src.slice(debut + 'await p.addInitScript('.length, finI + 1);
+for (const L of ['en', 'it', 'es']) {
   const p = await b.newPage({ viewport: { width: 344, height: 700 } });
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(eval('(' + init + ')'), { styles: [] });
-  await p.goto('file://' + path.join(__dirname, '..', 'src', 'ui', 'widget.html') + '?lang=en');
+  await p.goto('file://' + path.join(__dirname, '..', 'src', 'ui', 'widget.html') + '?lang=' + L);
   await p.waitForTimeout(500);
   await p.evaluate(() => {
     window.__ecoute.now && window.__ecoute.now({ id: 1, title: 'Around the World', artist: 'Daft Punk',
@@ -83,8 +101,9 @@ try { chromium = require('playwright').chromium; } catch (e) { try { chromium = 
       horsBulle: true, relance: true, deja: { texte: 'DÉJÀ PASSÉ', grave: true } }]);
   });
   await p.waitForTimeout(400);
-  const r = await p.evaluate(() => {
-    const fr = /[éèêàùçôîœ]|\b(le|la|les|des|une|pour|avec|pas|ton|ta|tes|dans|morceaux?|titres?|soir[ée]es?|r[ée]glages|biblioth[èe]que|essai|licence)\b/i;
+  const r = await p.evaluate(L => {
+    const fr = L === 'en' ? /[éèêàùçôîœ]|\b(le|la|les|des|une|pour|avec|pas|ton|ta|tes|dans|morceaux?|titres?|soir[ée]es?|r[ée]glages|biblioth[èe]que|essai|licence)\b/i
+      : /[êçœ]|\b(les|des|pour|avec|pas|dans|morceaux?|titres?|soir[ée]es?|r[ée]glages|biblioth[èe]que|essai|licence|encore|jour)\b/i;
     const out = [];
     const w = document.createTreeWalker(document.body, 4);
     let n;
@@ -98,11 +117,14 @@ try { chromium = require('playwright').chromium; } catch (e) { try { chromium = 
     return { reste: out, lang: document.documentElement.lang,
              titre: document.querySelector('#list .n') && document.querySelector('#list .n').textContent,
              badges: document.querySelector('#list .mm') && document.querySelector('#list .mm').textContent };
-  });
-  verifier('le widget s\'ouvre en anglais sans erreur', errs.length === 0 && r.lang === 'en', errs[0]);
-  verifier('aucun texte francais visible', r.reste.length === 0, r.reste.slice(0, 4).join(' | '));
-  verifier('le titre du morceau n\'est jamais traduit', r.titre === 'Voyage voyage', r.titre);
-  verifier('les etiquettes passent en anglais', /CLOSER/.test(r.badges) && /REQUESTED/.test(r.badges) && /Cut on the drop/.test(r.badges), r.badges);
+  }, L);
+  verifier(L + ' : le widget s\'ouvre sans erreur', errs.length === 0 && r.lang === L, errs[0]);
+  verifier(L + ' : aucun texte francais visible', r.reste.length === 0, r.reste.slice(0, 4).join(' | '));
+  verifier(L + ' : le titre du morceau n\'est jamais traduit', r.titre === 'Voyage voyage', r.titre);
+  const E = { en: ['CLOSER', 'REQUESTED', 'Cut on the drop'], it: ['CHIUSURA', 'RICHIESTO', 'Cut sul drop'], es: ['CIERRE', 'PEDIDO', 'Corte en el drop'] }[L];
+  verifier(L + ' : les etiquettes suivent', E.every(x => r.badges.indexOf(x) >= 0), r.badges);
+  await p.close();
+  }
   await b.close();
   fin();
 })().catch(e => { console.error(e); process.exit(1); });

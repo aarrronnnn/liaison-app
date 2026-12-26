@@ -94,8 +94,19 @@
     return t;
   }
 
-  function creer(EN) {
-    const D = fabriquer(EN);
+  /* Une langue sans phrase a elle retombe sur l'anglais : mieux vaut
+     une ligne en anglais qu'une ligne en francais pour un DJ espagnol. */
+  const LOCALES = { en: 'en-GB', it: 'it-IT', es: 'es-ES' };
+  function creer(DICO, langue, secours) {
+    langue = langue || 'en';
+    const D = fabriquer(secours ? Object.assign({}, secours, DICO) : DICO);
+    /* L'italien et l'espagnol ecrivent les nombres comme le francais. */
+    const nombre = langue === 'en' ? nombreEn : (x => String(x));
+    /* « {0} bran[o|i] » : singulier si la premiere valeur vaut 1. */
+    const accorder = (v, valeurs) => v.indexOf('[') < 0 ? v : v.replace(/\[([^\]|]*)\|([^\]|]*)\]/g, (x, un, plus) => {
+      const k = Object.keys(valeurs).sort((a, b) => a - b).map(i => valeurs[i]).find(y => /^\s*\d/.test(y));
+      return k != null && /^\s*1\s*$/.test(k) ? un : plus;
+    });
     const memo = new Map();
 
     function simple(t) {
@@ -130,11 +141,11 @@
            ce n'est pas ce motif-la. */
         const fixe = m.indice.length;
         if (fixe < t.length * 0.15 && Object.keys(valeurs).some(x => valeurs[x].length > 40)) continue;
-        return m.en.replace(/\{(\d+)\}/g, (x, n) => {
+        return accorder(m.en, valeurs).replace(/\{(\d+)\}/g, (x, n) => {
           const v = valeurs[n];
           if (v == null) return '';
           const tv = v.trim() ? traduire(v, true) : null;
-          return nombreEn(tv != null ? v.replace(v.trim(), tv) : v);
+          return nombre(tv != null ? v.replace(v.trim(), tv) : v);
         });
       }
       return null;
@@ -168,7 +179,10 @@
     }
 
     /* Quelques abreviations trop courtes pour un motif. */
-    const REGLES = [
+    const REGLES = langue !== 'en' ? [
+      [/^É ?(\d[\d\s–-]*)$/, 'E $1'],
+      [/^(\d+) j$/, langue === 'it' ? '$1 g' : '$1 d']
+    ] : [
       [/^É ?(\d[\d\s–-]*)$/, 'E $1'],
       [/^(\d+) j$/, '$1 d'],
       [/^(\d+) h (\d+)$/, '$1 h $2'],
@@ -184,7 +198,7 @@
       if (!/[A-Za-zÀ-ÿ]/.test(t)) {
         /* Un nombre seul : « 121,4 », « -1,5 % » → 121.4, -1.5% ; un prix : 4,95 € → €4.95 */
         for (const [re, rep] of REGLES) if (re.test(t)) return t.replace(re, rep);
-        const n = nombreEn(t);
+        const n = nombre(t);
         return n !== t ? n : null;
       }
       if (memo.has(t)) return memo.get(t);
@@ -208,7 +222,7 @@
       return r;
     }
 
-    return { traduire, nombreEn };
+    return { traduire, nombreEn, langue: langue };
   }
 
   /* ---------------- dans une page ---------------- */
@@ -267,7 +281,7 @@
       while ((n = w.nextNode())) { if (n.nodeType === 3) texteNoeud(n); else attributs(n); }
     }
 
-    doc.documentElement.lang = 'en';
+    doc.documentElement.lang = T.langue || 'en';
     if (doc.title) { const r = T.traduire(doc.title); if (r) doc.title = r; }
     parcourir(doc.body || doc.documentElement);
     const obs = new win.MutationObserver(liste => {
@@ -280,15 +294,16 @@
     obs.observe(doc.documentElement, { subtree: true, childList: true, characterData: true,
                                        attributes: true, attributeFilter: ATTRS });
 
-    localesAnglaises(win);
+    localesDe(win, T.langue);
     win.LiaisonT = T;
   }
 
   /* Les dates et les nombres formates « fr-FR » dans le code. */
-  function localesAnglaises(win) {
+  function localesDe(win, langue) {
+    const LOC = LOCALES[langue] || 'en-GB';
     if (win.__localesEn) return;
     win.__localesEn = true;
-    const redirige = loc => (loc === 'fr-FR' || loc === 'fr' || loc === undefined) ? 'en-GB' : loc;
+    const redirige = loc => (loc === 'fr-FR' || loc === 'fr' || loc === undefined) ? LOC : loc;
     const nts = win.Number.prototype.toLocaleString;
     win.Number.prototype.toLocaleString = function (loc, o) { return nts.call(this, redirige(loc), o); };
     const D = win.Date.prototype;
@@ -330,9 +345,11 @@
   else {
     racine.LiaisonI18n = api;
     try {
-      if (langueDeLaPage(racine) === 'en' && racine.LIAISON_EN) {
-        const T = creer(racine.LIAISON_EN);
-        localesAnglaises(racine);          /* avant que les scripts de la page formatent quoi que ce soit */
+      const L = langueDeLaPage(racine);
+      const DICO = racine['LIAISON_' + String(L).toUpperCase()];
+      if (L !== 'fr' && DICO) {
+        const T = creer(DICO, L, L === 'en' ? null : racine.LIAISON_EN);
+        localesDe(racine, L);          /* avant que les scripts de la page formatent quoi que ce soit */
         const go = () => brancherPage(racine, T);
         if (racine.document.body) go();
         else racine.document.addEventListener('DOMContentLoaded', go, { once: true });

@@ -494,6 +494,36 @@ const SOS = [
     verifier('12quater. les trois points de mix tiennent en entier', coupe === 0, coupe);
     verifier('12quinquies. sans filtre, pas de « 0 titres »', await p.evaluate(() => {
       const t = fTotal; fTotal = 0; renderFiltCount({ total: 0, restants: 0 }); const x = document.querySelector('#fN').textContent; fTotal = t; return x === ''; }));
+    /* 13. Le widget au repos ne redessine pas en continu. Le curseur
+       glissait en boucle : 60 images par seconde toute la nuit, a cote
+       du logiciel de mix. */
+    {
+      await p.evaluate(({ st }) => renderNow({ id: 990, title: 'T', artist: 'A', key: '8A', bpm: 124, energy: 6, mesure: true, how: 'detect', ecoule: 20, structure: st }), { st });
+      await p.waitForTimeout(1200);
+      const c = await p.context().newCDPSession(p);
+      await c.send('Performance.enable');
+      const lire2 = async () => (await c.send('Performance.getMetrics')).metrics.find(x => x.name === 'RecalcStyleCount').value;
+      const d = await lire2(); await p.waitForTimeout(3000);
+      const n = await lire2() - d;
+      verifier('13. au repos, moins de 10 recalculs par seconde', n < 30, n + ' en 3 s');
+    }
+    /* 14. Le clavier : chercher, refermer, passer d'une proposition a l'autre. */
+    {
+      await p.evaluate(() => { document.activeElement.blur(); });
+      await p.keyboard.press('Control+f');
+      const o = await p.evaluate(() => document.activeElement.id + '|' + document.querySelector('#btnSearch').getAttribute('aria-expanded'));
+      verifier('14. Ctrl+F ouvre la recherche et y met le curseur', o === 'q|true', o);
+      await p.keyboard.press('Escape');
+      verifier('14bis. Echap la referme', await p.evaluate(() => !document.querySelector('#search').classList.contains('on')));
+      await p.evaluate(() => ouvrirPan('tTempo'));
+      await p.keyboard.press('Escape');
+      verifier('14ter. Echap referme le tiroir des filtres', await p.evaluate(() => !panOuvert && document.activeElement.id === 'pTempo'));
+      await p.keyboard.press('ArrowDown');
+      verifier('14quater. fleche bas vise la premiere proposition', await p.evaluate(() => document.activeElement.classList.contains('go')));
+      await p.evaluate(() => document.activeElement.blur());
+      const nus = await p.evaluate(() => [...document.querySelectorAll('.act button')].filter(b => !b.querySelector('svg') || !(b.title || b.getAttribute('aria-label'))).length);
+      verifier('14quinquies. chaque bouton du haut a un dessin et un nom', nus === 0, nus);
+    }
     await p.evaluate(() => { renderNow(null); });
   }
 

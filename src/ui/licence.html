@@ -2,7 +2,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Liaison</title>
 <link rel="stylesheet" href="./da.css">
-<script src="./i18n-en.js"></script>
+<script src="./langue.js"></script>
 <script src="./i18n.js"></script>
 <style>
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
@@ -403,19 +403,24 @@ async function poserLeBilan() {
   if (!b || (!b.sets && b.enchainements < 5)) return;
   /* Des chiffres en gras au milieu d'une phrase : on l'ecrit dans
      les deux langues plutot que de laisser traduire des morceaux. */
-  const en = window.enAnglais && window.enAnglais();
+  const L = (window.LiaisonT && window.LiaisonT.langue) || 'fr';
+  const M = {
+    fr: ['de musique', 'enchaînements', t => ', dont <b>' + t + ' %</b> sortis de Liaison', 'Depuis que tu l\'as installé : '],
+    en: ['of music', 'transitions', t => ', <b>' + t + '%</b> of them from Liaison', 'Since you installed it: '],
+    it: ['di musica', 'passaggi', t => ', di cui <b>' + t + ' %</b> usciti da Liaison', 'Da quando l\'hai installato: '],
+    es: ['de música', 'mezclas', t => ', de las que el <b>' + t + ' %</b> salió de Liaison', 'Desde que lo instalaste: ']
+  }[L];
   const bouts = [];
   if (b.sets) bouts.push('<b>' + b.sets + ' set' + (b.sets > 1 ? 's' : '') + '</b>');
-  if (b.heures >= 1) bouts.push('<b>' + b.heures + ' h</b> ' + (en ? 'of music' : 'de musique'));
+  if (b.heures >= 1) bouts.push('<b>' + b.heures + ' h</b> ' + M[0]);
   if (b.enchainements >= 5) {
-    const taux = b.enchainements ? Math.round(b.pris / b.enchainements * 100) : 0;
-    bouts.push('<b>' + b.enchainements + (en ? ' transitions' : ' enchaînements') + '</b>' +
-      (taux >= 5 ? (en ? ', <b>' + taux + '%</b> of them from Liaison' : ', dont <b>' + taux + ' %</b> sortis de Liaison') : ''));
+    const taux = Math.round(b.pris / b.enchainements * 100);
+    bouts.push('<b>' + b.enchainements + ' ' + M[1] + '</b>' + (taux >= 5 ? M[2](taux) : ''));
   }
   if (!bouts.length) return;
   const el = document.getElementById('bilan');
-  if (en) el.setAttribute('data-no-i18n', '');
-  el.innerHTML = (en ? 'Since you installed it: ' : 'Depuis que tu l\'as installé : ') + bouts.join(', ') + '.';
+  el.setAttribute('data-no-i18n', '');
+  el.innerHTML = M[3] + bouts.join(', ') + '.';
   el.hidden = false;
 }
 

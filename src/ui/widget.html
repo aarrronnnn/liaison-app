@@ -2,7 +2,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Liaison</title>
 <link rel="stylesheet" href="./da.css">
-<script src="./i18n-en.js"></script>
+<script src="./langue.js"></script>
 <script src="./i18n.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -1219,13 +1219,44 @@ body[data-densite="cabine"] .list{max-height:252px}
 #refD i{font-family:var(--d);font-size:19px;line-height:.9;color:var(--blueTxt);letter-spacing:.01em}
 #refD.proche i{color:var(--redTxt)}
 #refD.top{color:var(--redTxt);font-weight:700}
+/* Le point « en direct » animait une ombre : une repeinte complete a
+   chaque image, toute la nuit, a cote du logiciel de mix. Une echelle
+   et une opacite se font sur la carte graphique, sans rien repeindre. */
+.ref.live .top .lbl::before{animation:none;box-shadow:none;position:relative}
+.ref .top .lbl{position:relative}
+.ref.live .top .lbl::after{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;
+  background:var(--blueLit);animation:lzOnde 2.4s ease-out infinite;will-change:transform,opacity}
+@keyframes lzOnde{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ref.live .top .lbl::after{animation:none;opacity:0}}
+/* Mat. Les lueurs et le degrade bleu-violet-rouge attiraient l'oeil
+   sur le cadre ; dans le noir d'une cabine, seuls le titre, le
+   rebours et la premiere proposition doivent ressortir. Le bleu dit
+   « ce qui joue », le rouge « ce qui sort ». */
+.grip::before{background:var(--wire2);height:1px}
+.ref{background:var(--deep2)}
+.ref::before{background:var(--blueLit)}
+.ref::after{display:none}
+.row.best{background:var(--deep2);box-shadow:none;border-color:var(--wire2)}
+.row.best:hover{background:var(--deep3)}
+.row.best::before{background:var(--blueLit)}
+.row.best .sc{text-shadow:none}
+.row:not(.best):not(:hover){background:transparent}
+.reqbar,.sosbar{background-image:none}
+.rail .p[aria-pressed="true"],.gwrap button[aria-pressed="true"],.ecells button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--blueLit);box-shadow:none}
+
+/* Une seule famille de pictogrammes, dessinee : les signes ⌕ ☀ ≡ ×
+   venaient de la police du systeme et changeaient d'un Mac a un PC. */
+.grip .act button{display:inline-flex;align-items:center;justify-content:center}
+.grip .act button svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.grip .act button[aria-expanded=true]{color:var(--blueTxt)}
+.sres div.vise{background:var(--deep2);box-shadow:inset 2px 0 0 var(--blueLit)}
+.sres .rien{color:var(--cream3);cursor:default}
 .strip[data-recale]{cursor:pointer}
-.strip .cur{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);opacity:1;width:2px;margin-left:-1px;transition:left .5s linear}
+.strip .cur{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);opacity:1;width:2px;margin-left:-1px}
 /* huit pixels de haut a l'oeil, vingt-deux sous le doigt */
 .strip{overflow:visible}
 .strip .seg{border-radius:3px}
 .strip::after{content:"";position:absolute;inset:-7px 0}
-@media (prefers-reduced-motion:reduce){.strip .cur{transition:none}}
 </style></head><body>
 
 <div class="grip">
@@ -1248,10 +1279,10 @@ body[data-densite="cabine"] .list{max-height:252px}
     <button class="dens" id="btnDens" title="Hauteur du widget : barre / cabine / grand">
       <svg viewBox="0 0 16 16" aria-hidden="true" id="densIcon"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1.6"/><rect x="4.4" y="7.2" width="7.2" height="4.4" rx="0.6" fill="currentColor" stroke="none"/></svg>
     </button>
-    <button id="btnSearch" title="Déclarer le morceau en cours">⌕</button>
-    <button id="btnTheme" title="Mode jour / mode nuit">☾</button>
-    <button id="btnSettings" title="Réglages">≡</button>
-    <button id="btnHide" title="Masquer">×</button>
+    <button id="btnSearch" title="Déclarer le morceau en cours" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4 14 14"/></svg></button>
+    <button id="btnTheme" title="Mode jour / mode nuit"></button>
+    <button id="btnSettings" title="Réglages"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h6.2M12.2 4.5H14M2 11.5h1.8M7.8 11.5H14"/><circle cx="10.2" cy="4.5" r="2"/><circle cx="5.8" cy="11.5" r="2"/></svg></button>
+    <button id="btnHide" title="Masquer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
   </span>
 </div>
 
@@ -1613,18 +1644,25 @@ function battre() {
     cur.hidden = !sait;
     if (sait) cur.style.left = Math.min(100, pos / D * 100) + '%';
   }
-  let html = '', cls = '';
+  let mode = '', t = '', cls = '';
   if (sait && planCourant && view === 'sug') {
     const reste = planCourant.start - pos;
-    if (reste > 0.5) { html = '<span>Lance dans</span> <i data-brut>' + mmss(reste) + '</i>'; if (reste <= 16) cls = 'proche'; }
-    else if (pos <= (planCourant.out || planCourant.swap || planCourant.start)) { html = '<span>À toi de jouer</span>'; cls = 'top'; }
+    if (reste > 0.5) { mode = 'dans'; t = mmss(reste); if (reste <= 16) cls = 'proche'; }
+    else if (pos <= (planCourant.out || planCourant.swap || planCourant.start)) { mode = 'top'; cls = 'top'; }
   }
-  if (el._h !== html) { el.innerHTML = html; el._h = html; }
-  el.className = cls;
+  /* On ne reecrit que ce qui change : le mot est pose une fois, puis
+     seul le chiffre bouge. */
+  if (el._m !== mode) {
+    el._m = mode;
+    el.innerHTML = mode === 'dans' ? '<span>Lance dans</span> <i data-brut></i>' : mode === 'top' ? '<span>À toi de jouer</span>' : '';
+  }
+  if (mode === 'dans' && el.lastChild.textContent !== t) el.lastChild.textContent = t;
+  if (el.className !== cls) el.className = cls;
 }
 function lancerBattement() {
   if (battement) return;
-  battement = setInterval(battre, 500);
+  /* Widget masque : personne ne lit, on ne dessine pas. */
+  battement = setInterval(() => { if (!document.hidden) battre(); }, 500);
 }
 $('#strip').addEventListener('click', e => {
   const D = curStruct && curStruct.duration;
@@ -1744,7 +1782,9 @@ function appliquerTheme(t) {
   /* la lune propose la nuit, le soleil propose le jour :
      l'icone montre ce qu'on obtient en cliquant */
   const b = $('#btnTheme');
-  b.textContent = jour ? '☾' : '☀';
+  b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true">' + (jour
+    ? '<path d="M13.4 9.6A5.8 5.8 0 0 1 6.4 2.6a5.8 5.8 0 1 0 7 7z"/>'
+    : '<circle cx="8" cy="8" r="2.8"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/>') + '</svg>';
   b.title = jour ? 'Passer en mode nuit' : 'Passer en mode jour';
 }
 $('#btnTheme').onclick = () => {
@@ -2035,7 +2075,14 @@ window.liaison.on('bulle', renderBulle);
 
 $('#btnSettings').onclick = () => window.liaison.openSettings();
 $('#btnHide').onclick = () => window.liaison.hideWidget();
-$('#btnSearch').onclick = () => { $('#search').classList.toggle('on'); $('#q').focus(); fitHeight(); };
+function ouvrirRecherche(on) {
+  $('#search').classList.toggle('on', on);
+  $('#btnSearch').setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) $('#q').focus();
+  else { $('#q').value = ''; $('#sres').innerHTML = ''; }
+  fitHeight();
+}
+$('#btnSearch').onclick = () => ouvrirRecherche(!$('#search').classList.contains('on'));
 
 function setView(v) {
   view = v;
@@ -2158,13 +2205,60 @@ $('#q').addEventListener('input', e => {
   const v = e.target.value;
   tq = setTimeout(async () => {
     const r = await window.liaison.searchTrack(v);
+    if (e.target.value !== v) return;      /* une frappe plus recente est partie */
+    if (!r.length) { $('#sres').innerHTML = v.trim().length > 1 ? '<div class="rien">Aucun titre ne correspond.</div>' : ''; fitHeight(); return; }
     $('#sres').innerHTML = r.map(x => `<div data-id="${x.id}"><span data-brut>${esc(x.title)}</span> <span style="color:var(--cream3)">— <span data-brut>${esc(x.artist)}</span> · ${esc(x.key || 'clé ?')} · ${x.bpm > 0 ? Number(x.bpm).toFixed(1).replace('.', ',') + ' BPM' : 'BPM ?'}</span></div>`).join('');
+    viserResultat(0);
+    fitHeight();
   }, 200);
+});
+/* La recherche au clavier : fleches pour viser, Entree pour prendre. */
+function viserResultat(i) {
+  const l = [...document.querySelectorAll('#sres [data-id]')];
+  if (!l.length) return;
+  const n = (i + l.length) % l.length;
+  l.forEach((d, k) => d.classList.toggle('vise', k === n));
+  l[n].scrollIntoView({ block: 'nearest' });
+}
+$('#q').addEventListener('keydown', e => {
+  const l = [...document.querySelectorAll('#sres [data-id]')];
+  const k = l.findIndex(d => d.classList.contains('vise'));
+  if (e.key === 'ArrowDown') { e.preventDefault(); viserResultat(k + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); viserResultat(k - 1); }
+  else if (e.key === 'Enter' && l[k]) { e.preventDefault(); l[k].click(); }
+});
+
+/* ------------------------------------------------------------
+   Le clavier du widget, avec les gestes que tout le monde a deja
+   dans les doigts : Cmd/Ctrl + F cherche, Echap referme ce qui est
+   ouvert, les fleches passent d'une proposition a l'autre et Entree
+   copie celle qui est visee. Rien n'est capture quand on ecrit.
+   ------------------------------------------------------------ */
+function refermer() {
+  if ($('#search').classList.contains('on')) { ouvrirRecherche(false); $('#btnSearch').focus(); return true; }
+  if (panOuvert) {
+    const b = { tGenre: '#pGenre', tTempo: '#pTempo', tEnergie: '#pEnergie', tListe: '#pListe' }[panOuvert];
+    ouvrirPan(panOuvert); $(b).focus(); return true;
+  }
+  if ($('#land').classList.contains('asking')) { $('#btnLand').click(); $('#btnLand').focus(); return true; }
+  if (view !== 'sug') { backToSug(); return true; }
+  return false;
+}
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); ouvrirRecherche(true); return; }
+  if (e.key === 'Escape') { if (refermer()) e.preventDefault(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const g = [...document.querySelectorAll('#list .go')].filter(b => b.offsetWidth);
+  if (!g.length) return;
+  e.preventDefault();
+  const k = g.indexOf(document.activeElement);
+  g[k < 0 ? 0 : Math.max(0, Math.min(g.length - 1, k + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
 });
 $('#sres').addEventListener('click', async e => {
   const d = e.target.closest('[data-id]'); if (!d) return;
   await window.liaison.loadTrack(Number(d.dataset.id));
-  $('#search').classList.remove('on'); $('#q').value = ''; $('#sres').innerHTML = '';
+  ouvrirRecherche(false);
 });
 
 document.querySelectorAll('[data-arc]').forEach(b => b.onclick = () => {
@@ -2645,7 +2739,6 @@ $('#lAsk').addEventListener('click', e => {
 });
 $('#lMin').addEventListener('keydown', e => {
   if (e.key === 'Enter') poserPlan(parseInt(e.target.value, 10));
-  if (e.key === 'Escape') { $('#land').classList.remove('on', 'asking'); $('#btnLand').setAttribute('aria-pressed', 'false'); fitHeight(); }
 });
 $('#lClX').onclick = async () => {
   /* Rejouer le plan : le moteur reprend la meilleure cloture restante,

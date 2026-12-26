@@ -68,7 +68,7 @@ const DEFAULTS = {
      Aucun envoi dans les deux cas — la valeur par defaut est le
      silence. */
   rapportPannes: undefined,
-  /* 'auto' suit la langue du systeme ; 'fr' ou 'en' la forcent. */
+  /* 'auto' suit la langue du systeme ; 'fr', 'en', 'it' ou 'es' la forcent. */
   langue: 'auto',
   libraryMode: null, libraryPath: null,
   /* les dossiers que le DJ a montres du doigt : des sources EN PLUS */
@@ -228,10 +228,12 @@ function direBonneSoiree() {
     const p = s.played;
     const min = Math.max(0, Math.round(((p[p.length - 1].at || 0) - (p[0].at || 0)) / 60000));
     const duree = Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0');
-    const en = langue() === 'en';
-    const bouts = [p.length + (en ? ' tracks' : ' titres'), duree];
-    if (prisCeSoir > 0 && serieSoiree === s.id)
-      bouts.push(prisCeSoir + (en ? ' Liaison transition' + (prisCeSoir > 1 ? 's' : '') : ' enchaînement' + (prisCeSoir > 1 ? 's' : '') + ' Liaison'));
+    const M = { fr: ['titres', 'enchaînement Liaison', 'enchaînements Liaison', 'Ta carte de soirée est prête', 'Belle soirée.'],
+      en: ['tracks', 'Liaison transition', 'Liaison transitions', 'Your night card is ready', 'Great night.'],
+      it: ['brani', 'passaggio Liaison', 'passaggi Liaison', 'La tua card della serata è pronta', 'Bella serata.'],
+      es: ['temas', 'mezcla de Liaison', 'mezclas de Liaison', 'Tu tarjeta de la noche está lista', 'Gran noche.'] }[langue()];
+    const bouts = [p.length + ' ' + M[0], duree];
+    if (prisCeSoir > 0 && serieSoiree === s.id) bouts.push(prisCeSoir + ' ' + M[prisCeSoir > 1 ? 2 : 1]);
     /* CARTE 1.10 : la carte de soiree est le geste suivant. Un clic sur
        la notification ouvre le debrief de CETTE soiree, carte prete.
        On ne l'annonce que si le debrief est ouvert au DJ (Resident, ou
@@ -239,8 +241,8 @@ function direBonneSoiree() {
        fermee serait un appat. */
     let carte = false;
     try { carte = moments.debriefAutorise({ replay: !!feat().replay, dejaOffert: license.state.debriefOffert }).ok; } catch (err) {}
-    if (carte) bouts.push(en ? 'Your night card is ready' : 'Ta carte de soirée est prête');
-    const nte = new Notification({ title: en ? 'Great night.' : 'Belle soirée.', body: bouts.join(' · '), silent: true });
+    if (carte) bouts.push(M[3]);
+    const nte = new Notification({ title: M[4], body: bouts.join(' · '), silent: true });
     if (carte) nte.on('click', () => allerA({ carte: 'debriefCard', set: s.id }));
     nte.show();
   } catch (e) { /* une notification ratee ne doit rien casser */ }
@@ -613,18 +615,23 @@ try {
    (?lang=en) et se traduisent elles-memes (ui/i18n.js) ; ce qui est
    natif — menus, barre de menus, boites de dialogue — passe par tr().
    ============================================================ */
+const LANGUES = ['fr', 'en', 'it', 'es'];
 function langue() {
   const c = config && config.langue;
-  if (c === 'fr' || c === 'en') return c;
+  if (LANGUES.includes(c)) return c;
   let l = '';
   try { l = (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getLocale() || ''; } catch (e) {}
-  return /^fr\b/i.test(l) ? 'fr' : 'en';
+  l = String(l).slice(0, 2).toLowerCase();
+  return LANGUES.includes(l) ? l : 'en';
 }
 let _traducteur = null;
 function tr(s) {
-  if (s == null || langue() !== 'en') return s;
+  if (s == null || langue() === 'fr') return s;
   try {
-    if (!_traducteur) _traducteur = require('./ui/i18n.js').creer(require('./ui/i18n-en.js'));
+    if (!_traducteur) {
+      const l = langue(), en = require('./ui/i18n-en.js');
+      _traducteur = require('./ui/i18n.js').creer(l === 'en' ? en : require('./ui/i18n-' + l + '.js'), l, l === 'en' ? null : en);
+    }
     const r = _traducteur.traduire(String(s));
     return r == null ? s : r;
   } catch (e) { return s; }
@@ -644,7 +651,7 @@ function trMenu(modele) {
   });
 }
 function trDialogue(o) {
-  if (!o || typeof o !== 'object' || langue() !== 'en') return o;
+  if (!o || typeof o !== 'object' || langue() === 'fr') return o;
   const c = Object.assign({}, o);
   for (const k of ['title', 'message', 'detail', 'buttonLabel', 'checkboxLabel', 'nameFieldLabel'])
     if (typeof c[k] === 'string') c[k] = tr(c[k]);
@@ -681,7 +688,7 @@ function avecLangue(opts) {
 }
 function choisirLangue(l) {
   const avant = langue();
-  config.langue = ['fr', 'en'].includes(l) ? l : 'auto';
+  config.langue = LANGUES.includes(l) ? l : 'auto';
   saveConfig();
   if (langue() !== avant) setTimeout(changerLangue, 50);
   else { try { refreshTray(); } catch (e) {} }
@@ -3222,10 +3229,10 @@ ipcMain.handle('qr:fermerGrand', () => { if (fenetreQR && !fenetreQR.isDestroyed
    ============================================================ */
 ipcMain.handle('qr:affiche', async () => {
   if (!sessionInfo || !sessionInfo.ouvert) return { ok: false, error: 'Ouvre d\'abord la session.' };
-  const en = langue() === 'en';
+  const l = langue();
   const svg = await qrSVG(sessionInfo.url);
   const html = require('./affiche').htmlAffiche({
-    svg: svg, nom: config.sessionName || '', url: sessionInfo.url, en: en,
+    svg: svg, nom: config.sessionName || '', url: sessionInfo.url, lang: l,
     local: sessionInfo.mode !== 'relais',
     police: f => 'file://' + path.join(__dirname, 'ui', 'fonts', f).replace(/\\/g, '/')
   });
@@ -3238,7 +3245,7 @@ ipcMain.handle('qr:affiche', async () => {
     const pdf = await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { marginType: 'none' } });
     const r = await dialog.showSaveDialog({
       title: 'Enregistrer l\'affiche',
-      defaultPath: path.join(app.getPath('documents'), (en ? 'Liaison - song requests' : 'Liaison - demandes') + '.pdf'),
+      defaultPath: path.join(app.getPath('documents'), ({ fr: 'Liaison - demandes', en: 'Liaison - song requests', it: 'Liaison - richieste', es: 'Liaison - peticiones' }[l]) + '.pdf'),
       filters: [{ name: 'PDF', extensions: ['pdf'] }]
     });
     if (r.canceled || !r.filePath) return { ok: false, annule: true };
@@ -4015,9 +4022,11 @@ function refreshTray() {
        pouvoir la changer sans chercher dans des reglages qu'il ne
        comprend pas. Libelles bilingues et jamais traduits. */
     { label: 'Langue / Language', submenu: [
-      { label: 'Auto', type: 'radio', checked: !['fr', 'en'].includes(config.langue), click: () => choisirLangue('auto') },
+      { label: 'Auto', type: 'radio', checked: !LANGUES.includes(config.langue), click: () => choisirLangue('auto') },
       { label: 'Français', type: 'radio', checked: config.langue === 'fr', click: () => choisirLangue('fr') },
-      { label: 'English', type: 'radio', checked: config.langue === 'en', click: () => choisirLangue('en') }
+      { label: 'English', type: 'radio', checked: config.langue === 'en', click: () => choisirLangue('en') },
+      { label: 'Italiano', type: 'radio', checked: config.langue === 'it', click: () => choisirLangue('it') },
+      { label: 'Español', type: 'radio', checked: config.langue === 'es', click: () => choisirLangue('es') }
     ] },
     { type: 'separator' },
     { label: 'Relire la bibliothèque', click: () => autoImport(activeApp && activeApp.librarySource).catch(e => console.warn('import :', e && e.message)) },

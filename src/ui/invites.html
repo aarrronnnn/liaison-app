@@ -193,49 +193,90 @@ h1{font-family:var(--d);font-weight:400;font-size:clamp(30px,9vw,42px);line-heig
 'use strict';
 
 /* ============================================================
-   LES MOTS — francais et anglais, selon la langue du telephone.
+   LES MOTS, selon la langue du telephone : francais, italien,
+   espagnol, anglais pour tous les autres.
    ============================================================ */
-var EN = !/^fr\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'fr');
-var M = EN ? {
-  titre: 'Request a song', sous: 'Pick a track — if it fits the moment, the DJ plays it.',
+var LG = String((navigator.languages && navigator.languages[0]) || navigator.language || 'fr').slice(0, 2).toLowerCase();
+if (!/^(fr|it|es)$/.test(LG)) LG = 'en';
+var MOTS = { en: {
+  titre: 'Request a song', sous: 'Pick a track: if it fits the moment, the DJ plays it.',
   place: 'Song or artist…', direct: 'Live', attente: 'Connecting…', horsLigne: 'DJ offline', ferme: 'Closed',
   encours: 'Now playing', demander: 'Request', envoye: 'Sent', plus: '+1',
-  tel: function (q) { return 'Request “' + q + '” as typed'; }, telSous: 'Not in the DJ’s library — they’ll still see it',
+  tel: function (q) { return 'Request “' + q + '” as typed'; }, telSous: 'Not in the DJ’s library, but they’ll still see it',
   info: 'Type 2 letters: title, artist, or both.', aucun: 'Nothing matches in the DJ’s library.',
   charge: 'Loading the DJ’s library…', nb: function (n) { return n.toLocaleString('en') + ' tracks in the DJ’s crate'; },
   ok: 'Sent! The DJ can see it.', okPlus: 'Counted. The more requests, the higher it climbs.',
-  deja: 'You already requested this one — it’s on the list.', attendre: 'One sec before the next one.',
+  deja: 'You already requested this one: it’s on the list.', attendre: 'One sec before the next one.',
   quota: function (m) { return 'You’ve used your ' + m + ' requests. Leave some room for the others!'; },
   reste: function (n) { return n + (n > 1 ? ' requests' : ' request') + ' left tonight'; },
   prochaine: function (s) { return 'Next one in ' + s; }, pret: 'Ready for the next one',
   mes: 'Your requests', attenteS: 'Pending', joue: 'Played ✓', manque: 'Noted',
-  top: 'Most requested', personne: 'Nobody has asked yet — be the first.',
+  top: 'Most requested', personne: 'Nobody has asked yet: be the first.',
   regles: function (c, m) { return 'One request at a time, then ' + c + ' s wait · ' + m + ' per person for the night.'; },
   ferme1: 'Requests are closed', ferme2: 'The session is over. Thanks for being there!',
   hors1: 'The DJ isn’t connected right now', hors2: 'Your request will be sent as soon as they’re back.',
-  reseau: 'Connection lost — check your Wi-Fi or data.', joueToast: function (t) { return '“' + t + '” is playing — you asked for it! 🎉'; },
-  lien: 'Liaison — the DJ’s next-track assistant', demandes: function (n) { return n > 1 ? n + ' requests' : '1 request'; }
-} : {
-  titre: 'Demande ton morceau', sous: 'Choisis un titre — s’il colle au moment, le DJ le passe.',
+  reseau: 'Connection lost: check your Wi-Fi or data.', joueToast: function (t) { return '“' + t + '” is playing: you asked for it! 🎉'; },
+  lien: 'Liaison: the DJ’s next-track assistant', demandes: function (n) { return n > 1 ? n + ' requests' : '1 request'; }
+}, fr: {
+  titre: 'Demande ton morceau', sous: 'Choisis un titre : s’il colle au moment, le DJ le passe.',
   place: 'Titre ou artiste…', direct: 'En direct', attente: 'Connexion…', horsLigne: 'DJ hors ligne', ferme: 'Fermé',
   encours: 'En ce moment', demander: 'Demander', envoye: 'Envoyé', plus: '+1',
-  tel: function (q) { return 'Demander « ' + q + ' » tel quel'; }, telSous: 'Pas dans la bibliothèque du DJ — il le verra quand même',
+  tel: function (q) { return 'Demander « ' + q + ' » tel quel'; }, telSous: 'Pas dans la bibliothèque du DJ, mais il le verra quand même',
   info: 'Tape 2 lettres : titre, artiste, ou les deux.', aucun: 'Rien de proche dans la bibliothèque du DJ.',
   charge: 'Chargement de la bibliothèque du DJ…', nb: function (n) { return n.toLocaleString('fr-FR') + ' titres dans la valise du DJ'; },
   ok: 'C’est envoyé ! Le DJ la voit.', okPlus: 'Compté. Plus il y a de demandes, plus il monte.',
-  deja: 'Tu l’as déjà demandé — il est dans la liste.', attendre: 'Encore un instant avant la prochaine.',
+  deja: 'Tu l’as déjà demandé : il est dans la liste.', attendre: 'Encore un instant avant la prochaine.',
   quota: function (m) { return 'Tu as utilisé tes ' + m + ' demandes. Laisse la place aux autres !'; },
   reste: function (n) { return n + (n > 1 ? ' demandes restantes' : ' demande restante') + ' ce soir'; },
   prochaine: function (s) { return 'Prochaine dans ' + s; }, pret: 'Prêt pour la suivante',
   mes: 'Tes demandes', attenteS: 'En attente', joue: 'Passé ✓', manque: 'Noté',
-  top: 'Les plus demandés', personne: 'Personne n’a encore demandé — lance-toi.',
+  top: 'Les plus demandés', personne: 'Personne n’a encore demandé : lance-toi.',
   regles: function (c, m) { return 'Une demande à la fois, puis ' + c + ' s d’attente · ' + m + ' par personne pour la soirée.'; },
   ferme1: 'Les demandes sont fermées', ferme2: 'La soirée est terminée. Merci d’être venu !',
   hors1: 'Le DJ n’est pas connecté en ce moment', hors2: 'Ta demande partira dès qu’il revient.',
-  reseau: 'Connexion perdue — vérifie ton Wi-Fi ou tes données.', joueToast: function (t) { return '« ' + t + ' » passe — c’était ta demande ! 🎉'; },
-  lien: 'Liaison — l’assistant du DJ', demandes: function (n) { return n > 1 ? n + ' demandes' : '1 demande'; }
-};
-document.documentElement.lang = EN ? 'en' : 'fr';
+  reseau: 'Connexion perdue : vérifie ton Wi-Fi ou tes données.', joueToast: function (t) { return '« ' + t + ' » passe : c’était ta demande ! 🎉'; },
+  lien: 'Liaison : l’assistant du DJ', demandes: function (n) { return n > 1 ? n + ' demandes' : '1 demande'; }
+}, it: {
+  titre: 'Chiedi il tuo brano', sous: 'Scegli un titolo: se è il momento giusto, il DJ lo mette.',
+  place: 'Titolo o artista…', direct: 'In diretta', attente: 'Connessione…', horsLigne: 'DJ offline', ferme: 'Chiuso',
+  encours: 'In questo momento', demander: 'Chiedi', envoye: 'Inviato', plus: '+1',
+  tel: function (q) { return 'Chiedi «' + q + '» così com’è'; }, telSous: 'Non è nella libreria del DJ, ma lo vedrà lo stesso',
+  info: 'Scrivi 2 lettere: titolo, artista, o entrambi.', aucun: 'Niente di simile nella libreria del DJ.',
+  charge: 'Caricamento della libreria del DJ…', nb: function (n) { return n.toLocaleString('it-IT') + ' brani nella borsa del DJ'; },
+  ok: 'Inviata! Il DJ la vede.', okPlus: 'Contata. Più richieste arrivano, più sale.',
+  deja: 'L’hai già chiesto: è nella lista.', attendre: 'Ancora un attimo prima della prossima.',
+  quota: function (m) { return 'Hai usato le tue ' + m + ' richieste. Lascia spazio agli altri!'; },
+  reste: function (n) { return n + (n > 1 ? ' richieste rimaste' : ' richiesta rimasta') + ' stasera'; },
+  prochaine: function (s) { return 'Prossima tra ' + s; }, pret: 'Pronto per la prossima',
+  mes: 'Le tue richieste', attenteS: 'In attesa', joue: 'Passato ✓', manque: 'Annotato',
+  top: 'I più richiesti', personne: 'Nessuno ha ancora chiesto: comincia tu.',
+  regles: function (c, m) { return 'Una richiesta alla volta, poi ' + c + ' s di attesa · ' + m + ' a persona per la serata.'; },
+  ferme1: 'Le richieste sono chiuse', ferme2: 'La serata è finita. Grazie di essere venuto!',
+  hors1: 'Il DJ non è collegato in questo momento', hors2: 'La tua richiesta partirà appena torna.',
+  reseau: 'Connessione persa: controlla il Wi-Fi o i dati.', joueToast: function (t) { return '«' + t + '» sta passando: l’hai chiesto tu! 🎉'; },
+  lien: 'Liaison: l’assistente del DJ', demandes: function (n) { return n > 1 ? n + ' richieste' : '1 richiesta'; }
+}, es: {
+  titre: 'Pide tu tema', sous: 'Elige un título: si encaja con el momento, el DJ lo pone.',
+  place: 'Título o artista…', direct: 'En directo', attente: 'Conectando…', horsLigne: 'DJ sin conexión', ferme: 'Cerrado',
+  encours: 'Ahora mismo', demander: 'Pedir', envoye: 'Enviado', plus: '+1',
+  tel: function (q) { return 'Pedir «' + q + '» tal cual'; }, telSous: 'No está en la biblioteca del DJ, pero lo verá igual',
+  info: 'Escribe 2 letras: título, artista, o los dos.', aucun: 'Nada parecido en la biblioteca del DJ.',
+  charge: 'Cargando la biblioteca del DJ…', nb: function (n) { return n.toLocaleString('es-ES') + ' temas en la maleta del DJ'; },
+  ok: '¡Enviada! El DJ la ve.', okPlus: 'Contada. Cuantas más peticiones, más sube.',
+  deja: 'Ya lo has pedido: está en la lista.', attendre: 'Un momento antes de la siguiente.',
+  quota: function (m) { return 'Has usado tus ' + m + ' peticiones. ¡Deja sitio a los demás!'; },
+  reste: function (n) { return n + (n > 1 ? ' peticiones restantes' : ' petición restante') + ' esta noche'; },
+  prochaine: function (s) { return 'Siguiente en ' + s; }, pret: 'Listo para la siguiente',
+  mes: 'Tus peticiones', attenteS: 'En espera', joue: 'Sonó ✓', manque: 'Anotado',
+  top: 'Los más pedidos', personne: 'Nadie ha pedido aún: empieza tú.',
+  regles: function (c, m) { return 'Una petición cada vez, y ' + c + ' s de espera · ' + m + ' por persona para la noche.'; },
+  ferme1: 'Las peticiones están cerradas', ferme2: 'La noche ha terminado. ¡Gracias por venir!',
+  hors1: 'El DJ no está conectado ahora mismo', hors2: 'Tu petición saldrá en cuanto vuelva.',
+  reseau: 'Conexión perdida: revisa tu Wi-Fi o tus datos.', joueToast: function (t) { return '«' + t + '» está sonando: ¡lo pediste tú! 🎉'; },
+  lien: 'Liaison: el asistente del DJ', demandes: function (n) { return n > 1 ? n + ' peticiones' : '1 petición'; }
+} };
+var M = MOTS[LG];
+document.documentElement.lang = LG;
 
 /* ============================================================
    L'ADAPTATEUR : ordinateur du DJ (/s/<jeton>) ou liaisondj.app (/d/<code>).
@@ -304,7 +345,7 @@ $('info').textContent = M.info;
 $('sous').textContent = M.sous;
 $('topL').textContent = M.top;
 $('mesL').textContent = M.mes;
-$('vider').setAttribute('aria-label', EN ? 'Clear' : 'Effacer');
+$('vider').setAttribute('aria-label', { fr: 'Effacer', en: 'Clear', it: 'Cancella', es: 'Borrar' }[LG]);
 
 /* ============================================================
    L'ETAT DE LA SOIREE — publie par l'application du DJ.

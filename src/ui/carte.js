@@ -34,7 +34,15 @@
     en: { debrief: 'DEBRIEF', musique: 'OF MUSIC', morceaux: 'TRACKS', pic: 'ENERGY PEAK', courbe: 'THE NIGHT\'S CURVE',
           attendu: 'expected', demandes: 'REQUESTS PLAYED', harmonie: 'HARMONY', bpm: 'MEDIAN BPM', artistes: 'ARTISTS',
           meilleur: 'BEST TRANSITION', meilleurs: 'BEST TRANSITIONS', par: 'by', soiree: 'My night', ecart: 'apart',
-          pied: 'debrief by Liaison' }
+          pied: 'debrief by Liaison' },
+    it: { debrief: 'RESOCONTO', musique: 'DI MUSICA', morceaux: 'BRANI', pic: 'PICCO DI ENERGIA', courbe: 'LA CURVA DELLA NOTTE',
+          attendu: 'attesa', demandes: 'RICHIESTE SUONATE', harmonie: 'ARMONIA', bpm: 'BPM MEDIANO', artistes: 'ARTISTI',
+          meilleur: 'MIGLIOR PASSAGGIO', meilleurs: 'MIGLIORI PASSAGGI', par: 'di', soiree: 'La mia serata', ecart: 'di scarto',
+          pied: 'resoconto di Liaison' },
+    es: { debrief: 'BALANCE', musique: 'DE MÚSICA', morceaux: 'TEMAS', pic: 'PICO DE ENERGÍA', courbe: 'LA CURVA DE LA NOCHE',
+          attendu: 'prevista', demandes: 'PETICIONES PINCHADAS', harmonie: 'ARMONÍA', bpm: 'BPM MEDIANO', artistes: 'ARTISTAS',
+          meilleur: 'MEJOR MEZCLA', meilleurs: 'MEJORES MEZCLAS', par: 'por', soiree: 'Mi noche', ecart: 'de diferencia',
+          pied: 'balance de Liaison' }
   };
 
   /* Les polices de l'app doivent etre chargees AVANT de dessiner : un
@@ -50,16 +58,16 @@
     } catch (e) {}
   }
 
-  const virgule = (x, en) => en ? String(x) : String(x).replace('.', ',');
+  const virgule = (x, l) => l === 'en' ? String(x) : String(x).replace('.', ',');
   function duree(min) {
     min = Math.max(0, Math.round(min || 0));
     const h = Math.floor(min / 60), m = min % 60;
     return h ? h + 'H' + String(m).padStart(2, '0') : m + ' MIN';
   }
-  function dateLongue(iso, en) {
+  function dateLongue(iso, l) {
     const d = new Date(iso || Date.now());
     if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString(en ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
+    return d.toLocaleDateString({ en: 'en-GB', it: 'it-IT', es: 'es-ES' }[l] || 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
   }
 
   /* Le texte qui ne tient pas : on coupe aux mots, puis on reduit la
@@ -186,7 +194,8 @@
     const W = 1080, H = story ? 1920 : 1350;
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
-    const T = TXT[o.en ? 'en' : 'fr'];
+    const l = TXT[o.lang] ? o.lang : (o.en ? 'en' : 'fr');
+    const T = TXT[l];
     const G = 90, L = W - 2 * G;
     ctx.textBaseline = 'alphabetic';
 
@@ -212,7 +221,7 @@
 
     let y = story ? 250 : 220;
     ctx.font = '400 28px ' + M; ctx.fillStyle = C.encre2;
-    ctx.fillText(coupe(ctx, dateLongue(d.quand, o.en), L), G, y);
+    ctx.fillText(coupe(ctx, dateLongue(d.quand, l), L), G, y);
 
     /* le nom de la soiree */
     const nom = o.nom === false ? T.soiree : (d.nom || T.soiree);
@@ -235,7 +244,7 @@
     const gros = [
       [duree(d.minutes), T.musique, C.encre],
       [String(d.morceaux || 0), T.morceaux, C.encre],
-      [d.pic ? virgule(d.pic.e, o.en) : '—', T.pic, C.bleuTxt]
+      [d.pic ? virgule(d.pic.e, l) : '—', T.pic, C.bleuTxt]
     ];
     gros.forEach((x, i) => {
       const t = ajuste(ctx, x[0], col - 44, 1, story ? 120 : 104, 60, q => '400 ' + q + 'px ' + D);
@@ -254,7 +263,7 @@
       ctx.textAlign = 'right'; ctx.font = '400 24px ' + M; ctx.fillStyle = C.encre3;
       ctx.fillText('┄ ' + T.attendu, W - G - 14, y + 52); ctx.textAlign = 'left';
     }
-    courbe(ctx, G, y, L, hC, (d.courbe || []).map(c => ({ h: c.h, e: c.e })), o.attendu, o.en);
+    courbe(ctx, G, y, L, hC, (d.courbe || []).map(c => ({ h: c.h, e: c.e })), o.attendu, l);
     y += hC;
 
     /* la deuxieme rangee */
@@ -300,8 +309,8 @@
           ctx.fillText(coupe(ctx, '→ ' + x.vers, tl), tx, cy + 36);
         }
         ctx.font = '400 24px ' + M; ctx.fillStyle = C.encre2; ctx.textAlign = 'right';
-        ctx.fillText(o.titres === false ? virgule(x.tempo, o.en) + ' %' : x.cle, W - G, cy - 4);
-        ctx.fillText(o.titres === false ? x.quand : virgule(x.tempo, o.en) + ' % · ' + x.quand, W - G, cy + 32);
+        ctx.fillText(o.titres === false ? virgule(x.tempo, l) + ' %' : x.cle, W - G, cy - 4);
+        ctx.fillText(o.titres === false ? x.quand : virgule(x.tempo, l) + ' % · ' + x.quand, W - G, cy + 32);
         ctx.textAlign = 'left';
         y += hL;
       }
