@@ -267,9 +267,11 @@ jobs:
             dist/*.exe
           name: Liaison ${{ github.ref_name }}
           body: |
-            Widget de cabine pour DJ.
+            - Le widget compte les secondes jusqu'au bon moment pour lancer le morceau suivant.
+            - L'app parle français, anglais, italien et espagnol, et suit la langue de l'ordinateur.
+            - Au repos, le widget ne consomme presque plus rien.
+            - Tout le widget se pilote au clavier : Cmd ou Ctrl + F, Échap, les flèches, Entrée.
+            - Points de mix lisibles en entier, réglages plus directs, nouvelles icônes.
 
-            **macOS** : ouvre le .dmg, glisse Liaison dans Applications, puis clic droit sur l'app -> Ouvrir.
-            **Windows** : lance le .exe, puis « Informations complementaires » -> « Executer quand meme ».
-
-            Une fois ouverte, l'app te propose l'abonnement ou la saisie d'un code.
+            **macOS** : première ouverture dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ». Une seule fois.
+            **Windows** : « Informations complémentaires », puis « Exécuter quand même ».
