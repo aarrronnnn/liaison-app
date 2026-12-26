@@ -205,6 +205,25 @@ const SOS = [
       return { n: rows.length, texte: rows[0] ? rows[0].textContent : '',
                debord: document.documentElement.scrollWidth };
     }, SOS);
+    if (process.env.CAPTURES) await p.exposeFunction('__photoSos', () => p.screenshot({ path: process.env.CAPTURES + '/loin-sos.png' }).then(() => 1));
+    /* 1.8.0 : de loin, le sauvetage se lit aussi en grand, et les
+       demandes des invites restent toutes la. */
+    const l = await p.evaluate(async (sos) => {
+      const avant = document.body.dataset.densite;
+      poserDensite('loin', false);
+      renderSos([sos[0], sos[0], sos[0]]);
+      await new Promise(r => setTimeout(r, 600));
+      const n = document.querySelector('#list .row.sos .n');
+      const o = { px: parseFloat(getComputedStyle(n).fontSize), vus: [...document.querySelectorAll('#list .row.sos')].filter(r => r.offsetHeight).length,
+                  large: document.documentElement.scrollWidth, copier: document.querySelector('#list .go').offsetHeight };
+      if (window.__photoSos) await window.__photoSos();
+      document.querySelector('#list').innerHTML = '<div class="row req"></div>'.repeat(5);
+      o.demandes = [...document.querySelectorAll('#list .row.req')].filter(r => getComputedStyle(r).display !== 'none').length;
+      poserDensite(avant || 'grand', false);
+      return o;
+    }, SOS);
+    verifier('5ter. de loin, le SOS est en grand et ne deborde pas', l.px >= 29 && l.vus === 2 && l.large <= LARGEUR && l.copier > 0, JSON.stringify(l));
+    verifier('5quater. et aucune demande d\'invite n\'est cachee', l.demandes === 5, String(l.demandes));
     verifier('5. le SOS s\'affiche', r.n === 1 && /Village People/.test(r.texte));
     verifier('5bis. sans rien jeter ni deborder',
              errs.length === 0 && r.debord <= LARGEUR, errs[0] || r.debord + ' px');

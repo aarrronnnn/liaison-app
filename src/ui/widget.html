@@ -1266,6 +1266,56 @@ body[data-densite="cabine"] .list{max-height:252px}
 .strip{overflow:visible}
 .strip .seg{border-radius:3px}
 .strip::after{content:"";position:absolute;inset:-7px 0}
+/* ============================================================
+   1.8.0 : DE LOIN.
+
+   Le widget en dit beaucoup, en petit : c'est juste a cinquante
+   centimetres, illisible a deux metres, quand le portable est pose
+   au bout de la table. Cette hauteur-la ne garde que trois choses :
+   dans combien de temps lancer, quoi, et la solution d'apres.
+   Rien n'est perdu : un clic sur le bouton de hauteur rend le reste.
+   ============================================================ */
+body[data-densite="loin"] #rail,body[data-densite="loin"] #tiroir,body[data-densite="loin"] .striplbl,
+body[data-densite="loin"] .ref .a,body[data-densite="loin"] .ref .m>span:not(#refD),
+body[data-densite="loin"] #btnBulle,body[data-densite="loin"] #btnLand,body[data-densite="loin"] .foot .st,
+body[data-densite="loin"] #list .row.tempo:nth-child(n+3),body[data-densite="loin"] .row.tempo .tr,
+body[data-densite="loin"] .row.tempo .up,body[data-densite="loin"] .row.tempo .bpmc s,body[data-densite="loin"] .row.tempo .sc{display:none}
+body[data-densite="loin"] .ref{padding:11px 14px 14px}
+body[data-densite="loin"] .ref .t{font-size:19px;color:var(--cream2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-densite="loin"] .ref .m{display:block;margin-top:0}
+body[data-densite="loin"] #refD{display:block;margin:12px 0 0;font-size:14px;line-height:1.2;color:var(--cream2)}
+body[data-densite="loin"] #refD:empty{display:none}
+body[data-densite="loin"] #refD i{display:block;margin-top:8px;font-size:124px;line-height:.92;color:var(--cream);letter-spacing:0}
+body[data-densite="loin"] #refD.proche i{color:var(--redTxt)}
+body[data-densite="loin"] #refD.top span{color:var(--redTxt)}
+body[data-densite="loin"] #refD.top{white-space:normal;font-family:var(--d);font-size:52px;line-height:1;font-weight:400;text-transform:uppercase}
+body[data-densite="loin"] .strip{height:10px;margin-top:14px}
+body[data-densite="loin"] .list{max-height:430px;padding:6px}
+body[data-densite="loin"] .row.tempo .bd{flex:0 0 100%;font-size:12px;white-space:normal}
+body[data-densite="loin"] .empty b{font-size:26px;line-height:1.05}body[data-densite="loin"] .empty{font-size:15px}
+body[data-densite="loin"] .listwrap::after{display:none}
+body[data-densite="loin"] .row.tempo{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 10px 11px;align-items:end}
+body[data-densite="loin"] .row.tempo>span:not(.bpmc){grid-column:1/-1;grid-row:1}
+body[data-densite="loin"] .row.tempo .n{font-family:var(--d);font-weight:400;font-size:22px;line-height:1.08;white-space:normal;color:var(--cream2)}
+body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .n{font-size:42px;line-height:1.02;color:var(--cream);text-transform:uppercase}
+/* le retrait haut garde les accents des capitales, que le masque coupait */
+body[data-densite="loin"] .row.tempo .n{padding:.2em 0 .06em;margin:-.2em 0 -.06em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .n[data-long]{font-size:29px;-webkit-line-clamp:3}
+body[data-densite="loin"] .row.tempo .ar{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-densite="loin"] .row.tempo .mm{min-width:0;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-top:6px;font-size:13px}
+body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .mm{font-size:16px}
+body[data-densite="loin"] .row.tempo .kk{font-size:1.25em}
+body[data-densite="loin"] .row.tempo .bpmc{grid-column:1;grid-row:2;justify-self:start;padding:0;text-align:left}
+body[data-densite="loin"] .row.tempo .bpmc b{font-size:22px}
+body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .bpmc b{font-size:34px}
+body[data-densite="loin"] .row.tempo .bpmc b::after{content:" BPM";font-family:var(--m);font-size:12px;letter-spacing:.06em;color:var(--cream3)}
+body[data-densite="loin"] .row.tempo .go{grid-column:2;grid-row:2;align-self:end;padding:10px 14px;font-size:12px}
+/* Le compte a rebours porte deja l'instant. Quand il ne peut pas
+   compter, l'heure de lancement prend sa place, aussi grosse. */
+body[data-densite="loin"] .row.tempo>.plan{display:none}
+body[data-densite="loin"]:has(#refD:empty) .row.tempo.best>.plan:not(.wait):not(.rate){display:block;grid-column:1/-1;grid-row:3;margin:8px 0 0;padding:8px 0 0}
+body[data-densite="loin"] .plan .k2,body[data-densite="loin"] .plan .k3,body[data-densite="loin"] .plan .intro{display:none}
+body[data-densite="loin"] .plan .k1 b{font-size:14px}body[data-densite="loin"] .plan .k1 s{font-family:var(--d);font-size:48px;line-height:1}
 </style></head><body>
 
 <div class="grip">
@@ -1285,7 +1335,7 @@ body[data-densite="cabine"] .list{max-height:252px}
   <span class="act">
     <!-- Trois crans de hauteur. Le pictogramme montre ce qu'on
          obtient : une barre, deux, trois. -->
-    <button class="dens" id="btnDens" title="Hauteur du widget : barre / cabine / grand">
+    <button class="dens" id="btnDens" title="Hauteur du widget : barre / cabine / grand / de loin">
       <svg viewBox="0 0 16 16" aria-hidden="true" id="densIcon"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1.6"/><rect x="4.4" y="7.2" width="7.2" height="4.4" rx="0.6" fill="currentColor" stroke="none"/></svg>
     </button>
     <button id="btnSearch" title="Déclarer le morceau en cours" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4 14 14"/></svg></button>
@@ -1948,7 +1998,7 @@ function renderSug(list) {
       <span class="sc" data-n="${r.total >= 85 ? 'haut' : r.total >= 70 ? 'moyen' : 'bas'}" style="--v:${Math.max(0, Math.min(100, Number(r.total) || 0))}">${r.total}</span>
       ${bpmHTML(r)}
       <span style="min-width:0">
-        <span class="n" data-brut>${esc(r.title)}</span>
+        <span class="n" data-brut${String(r.title || '').length > 20 ? ' data-long' : ''}>${esc(r.title)}</span>
         <span class="mm">${r.horsFenetre || r.horsRepertoire || r.cloture || r.client || r.horsBulle || (r.deja && r.deja.texte) ? `<span class="bd">${r.horsFenetre ? '<span class="hf">HORS FENÊTRE</span>' : ''}${r.horsRepertoire ? (r.horsFenetre?' · ':'') + '<span class="hr">' + esc(r.horsRepertoire.toUpperCase()) + '</span>' : ''}${r.cloture ? ((r.horsFenetre||r.horsRepertoire)?' · ':'') + '<span class="clo">CLÔTURE</span>' : ''}${r.horsBulle ? ((r.horsFenetre||r.horsRepertoire||r.cloture)?' · ':'') + '<span class="hb">HORS BULLE</span>' : ''}${r.client ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.horsBulle)?' · ':'') + '<span class="ask">DEMANDÉ</span>' : ''}${r.deja && r.deja.texte ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.client||r.horsBulle)?' · ':'') + dejaBrut(r) : ''}</span>` : ''}<span class="fx">${keyHTML(r)} ${transHTML(r.transition)}${r.trend >= 70 ? ' · <span class="up">TENDANCE</span>' : ''}${r.relance ? ' · <span class="up">RELANCE</span>' : ''}</span><span class="ar" data-brut>${esc(r.artist || '')}</span></span>
       </span>
       <button class="go" data-id="${r.id}">${enDemo ? 'Lancer' : 'Copier'}</button>
@@ -1973,7 +2023,7 @@ function renderSos(list) {
       <span class="sc" data-n="${r.total >= 85 ? 'haut' : r.total >= 70 ? 'moyen' : 'bas'}" style="--v:${Math.max(0, Math.min(100, Number(r.total) || 0))}">${r.total}</span>
       ${bpmHTML(r)}
       <span style="min-width:0">
-        <span class="n" data-brut>${esc(r.title)}</span>
+        <span class="n" data-brut${String(r.title || '').length > 20 ? ' data-long' : ''}>${esc(r.title)}</span>
         <span class="mm">${r.client || r.horsBulle || (r.deja && r.deja.texte) ? `<span class="bd">${r.horsBulle ? '<span class="hb">HORS BULLE</span>' : ''}${r.client ? (r.horsBulle?' · ':'') + '<span class="ask">DEMANDÉ</span>' : ''}${r.deja && r.deja.texte ? ((r.client||r.horsBulle)?' · ':'') + dejaBrut(r) : ''}</span>` : ''}<span class="fx">${keyHTML(r)} · É ${r.energy} · ${esc(r.why)}</span><span class="ar" data-brut>${esc(r.artist || '')}</span></span>
       </span>
       <button class="go" data-id="${r.id}">${enDemo ? 'Lancer' : 'Copier'}</button>
@@ -2153,7 +2203,7 @@ function renderReq(list) {
     <div class="row req ${r.n >= 3 && !r.joue ? 'hot' : ''} ${r.joue ? 'joue' : ''}">
       <span class="sc">${r.joue ? '✓' : r.n}</span>
       <span style="min-width:0">
-        <span class="n" data-brut>${esc(r.title)}</span>
+        <span class="n" data-brut${String(r.title || '').length > 20 ? ' data-long' : ''}>${esc(r.title)}</span>
         <span class="mm"><span class="fx">${r.joue ? '<span class="joueEtq">passé</span> · ' : ''}${r.have
           ? esc(r.match.key || '?') + ' · ' + (r.match.bpm > 0 ? Number(r.match.bpm).toFixed(1).replace('.', ',') : '—')
           : '<span class="miss">pas dans ta bibliothèque</span>'}</span><span class="ar" data-brut>${esc(r.artist || '')}</span></span>
@@ -2634,7 +2684,7 @@ window.liaison.on('filters', renderFiltCount);
    configuration comme le theme — c'est un reglage de meuble, pas
    un filtre, il n'a aucune raison de retomber.
    ============================================================ */
-const DENSITES = ['barre', 'cabine', 'grand'];
+const DENSITES = ['barre', 'cabine', 'grand', 'loin'];
 /* ------------------------------------------------------------
    Le dessin de la densite : un cadre et ce qu'il contient.
 
@@ -2653,9 +2703,11 @@ const CADRE = '<rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1.6"/>';
 const DENS_ICONE = {
   barre:  CADRE + '<rect x="4.4" y="9.6" width="7.2" height="2" rx="0.6" fill="currentColor" stroke="none"/>',
   cabine: CADRE + '<rect x="4.4" y="7.2" width="7.2" height="4.4" rx="0.6" fill="currentColor" stroke="none"/>',
-  grand:  CADRE + '<rect x="4.4" y="4.4" width="7.2" height="7.2" rx="0.6" fill="currentColor" stroke="none"/>'
+  grand:  CADRE + '<rect x="4.4" y="4.4" width="7.2" height="7.2" rx="0.6" fill="currentColor" stroke="none"/>',
+  /* deux gros traits : peu de choses, en grand */
+  loin:   CADRE + '<path d="M5.2 6.4h5.6M5.2 9.9h3.4" stroke-width="2"/>'
 };
-const DENS_NOM = { barre: 'Barre', cabine: 'Cabine', grand: 'Grand' };
+const DENS_NOM = { barre: 'Barre', cabine: 'Cabine', grand: 'Grand', loin: 'De loin' };
 
 function poserDensite(d, ecrire) {
   if (!DENSITES.includes(d)) d = 'cabine';

@@ -153,6 +153,33 @@ async function fenetres() {
     verifier(L + ' : les filtres de la vraie bibliotheque se retirent', r.rail === 0);
     if (L !== 'fr') verifier(L + ' : rien en francais dans la demo', !FR.test([r.bouton, r.dit, r.go].join(' ')), [r.bouton, r.dit, r.go].join(' | '));
     if (process.env.CAPTURES) await p.screenshot({ path: process.env.CAPTURES + '/demo-' + L + '.png' });
+    /* 1.8.0 : la hauteur « de loin », avec le titre le plus long du monde */
+    if (process.env.CAPTURES && L === 'fr') await p.exposeFunction('__pause', () => p.screenshot({ path: process.env.CAPTURES + '/loin-long.png' }).then(() => 1));
+    const g = await p.evaluate(async x => {
+      const px = (q, e) => parseFloat(getComputedStyle(typeof q === 'string' ? document.querySelector(q) : q).fontSize);
+      poserDensite('loin', false);
+      const mesure = () => ({ rebours: document.querySelector('#refD i') ? px('#refD i') : 0, titre: px('#list .best .n'),
+        rangs: [...document.querySelectorAll('#list .row')].filter(r => r.offsetHeight).length, large: document.documentElement.scrollWidth, qui: [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > 344.5 && e.offsetHeight).map(e => e.tagName + '.' + e.className + '#' + e.id).slice(0, 4),
+        coupe: [...document.querySelectorAll('#list .row .n')].filter(n => n.offsetHeight && n.scrollHeight > n.clientHeight + 6).length,
+        rail: document.querySelector('#rail').offsetHeight, copier: document.querySelector('#list .go').offsetHeight, plan: document.querySelector('.best .plan').offsetHeight,
+        sos: document.querySelector('#btnSos').offsetHeight, bas: document.querySelector('.foot').getBoundingClientRect().bottom });
+      const avec = mesure();
+      const long = x.s.map((y, i) => i ? y : Object.assign({}, y, { title: 'Une nuit entière à attendre le dernier métro (Extended Club Remix)' }));
+      renderSug(long); await new Promise(r => setTimeout(r, 700)); const longs = mesure();
+      longs.h = [...document.querySelectorAll('#list .row .n')].map(n => [n.scrollHeight, n.clientHeight]);
+      if (window.__pause) await window.__pause();
+      renderSug(x.s); renderNow(Object.assign({}, x.n, { id: 5, ecoule: null })); const sans = mesure();
+      renderNow(x.n);
+      await new Promise(r => setTimeout(r, 150));
+      return { avec, longs, sans, nom: document.querySelector('#btnDens').title };
+    }, { n: d.now(0), s: d.suggestions(4) });
+    verifier(L + ' : de loin, le compte a rebours et le titre sont enormes', g.avec.rebours >= 110 && g.avec.titre >= 40 && g.avec.rangs === 2 && !g.avec.rail && g.avec.copier > 0 && g.avec.sos > 0, JSON.stringify(g.avec));
+    verifier(L + ' : rien ne deborde, meme un titre interminable', g.avec.large <= 344 && g.longs.large <= 344 && !g.longs.coupe && g.longs.bas <= 760, JSON.stringify(g.longs));
+    verifier(L + ' : sans compte a rebours, l\'heure de lancement prend sa place', g.sans.rebours === 0 && g.sans.plan > 30 && g.avec.plan === 0, JSON.stringify(g.sans));
+    if (L !== 'fr') verifier(L + ' : son nom est traduit', !/De loin|Barre|cliquer/.test(g.nom), g.nom);
+    if (process.env.CAPTURES) { await p.waitForTimeout(500); await p.screenshot({ path: process.env.CAPTURES + '/loin-' + L + '.png' });
+      if (L === 'fr') { await p.evaluate(() => appliquerTheme('jour')); await p.waitForTimeout(200); await p.screenshot({ path: process.env.CAPTURES + '/loin-jour.png' }); await p.evaluate(() => { debutLocal -= 13500; battre(); appliquerTheme('nuit'); }); await p.waitForTimeout(200); await p.screenshot({ path: process.env.CAPTURES + '/loin-top.png' }); } }
+    await p.evaluate(() => poserDensite('cabine', false));
     await p.evaluate(() => { window.__ecoute.demo({ actif: false, raison: 'fin' }); window.__ecoute.now(null); window.__ecoute.suggestions([]); });
     await p.waitForTimeout(300);
     const f = await p.evaluate(() => ({ on: document.querySelector('#demoBar').classList.contains('on'), b: document.querySelector('#demoBtn').textContent,

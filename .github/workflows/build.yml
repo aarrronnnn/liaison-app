@@ -267,9 +267,9 @@ jobs:
             dist/*.exe
           name: Liaison ${{ github.ref_name }}
           body: |
-            - Une démo au premier lancement : le widget joue une soirée d'exemple, sans bibliothèque ni platines. Elle se relance depuis le menu ou le widget.
-            - Le widget est visible tout de suite, même sans logiciel de mix ouvert.
-            - Liaison peut compter ton installation et tes premières étapes, sans identifiant. La case est à l'accueil et dans les réglages, et rien ne part pendant que tu mixes.
+            - Nouvelle hauteur « De loin » : le compte à rebours et le titre suivant en très grand, lisibles depuis l'autre bout de la table. Le bouton de hauteur du widget y mène, et en revient.
+            - En SOS aussi, le titre qui sauve s'affiche en grand.
+            - Une démo au premier lancement : le widget joue une soirée d'exemple, sans bibliothèque ni platines.
 
             **macOS** : première ouverture dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ». Une seule fois.
             **Windows** : « Informations complémentaires », puis « Exécuter quand même ».
