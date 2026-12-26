@@ -748,7 +748,7 @@ Tout dans `app.getPath('userData')`, tout ecrit par `ecrire.js`.
 
 ## 13. Les tests
 
-`npm run verifier` enchaine toutes les suites de `package.json` (53 en 1.5.7). Toutes doivent passer.
+`npm run verifier` enchaine toutes les suites de `package.json` (53 en 1.6.0). Toutes doivent passer.
 
 | Suite | Ce qu'elle protege |
 |---|---|
@@ -975,3 +975,11 @@ prix tout en facturant le nouveau.
 | « l'interface affiche n'importe quoi » | `envoyerNow()` §10.3, puis `widget.html` |
 | « la licence / le paiement » | `license.js` §12, puis `liaison-web/api/` §15 |
 | « publier » | §4, **entierement**, avant de toucher a quoi que ce soit |
+
+## 1.6.0 (26/12/2026) : le widget relu depuis la cabine
+
+- **Compte a rebours** : `payloadNow().ecoule` (secondes depuis la detection) + `plan.start` = « Lance dans 0:42 ». C'est une ESTIMATION ; un clic sur le ruban recale la position. Rien ne s'affiche sans structure ni plan. Essais : `test-widget` 12 a 12ter.
+- **Points de mix** hors de la colonne du texte : entiers sur la premiere proposition, instant de lancement seul sur les suivantes (cran cabine).
+- **Une animation de hauteur par fenetre** (`tweens`, WeakMap) : partagee, elle laissait la fenetre d'accueil trop courte au premier lancement.
+- **Identifiant de soiree unique** meme dans la meme milliseconde (`session.js`, `test-bilan-soiree`).
+- L'essai se tait pendant qu'un morceau tourne tant qu'il reste plus de deux jours.

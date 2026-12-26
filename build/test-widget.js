@@ -469,6 +469,35 @@ const SOS = [
   }
 
   /* ============================================================
+     12. LE COMPTE A REBOURS (1.6.0), et les points de mix entiers.
+     ============================================================ */
+  {
+    const st = { ok: true, duration: 240, readyAt: 8, outPoint: 220, introBars: 4, outroBars: 8, breaks: [] };
+    const plan = { ok: true, start: 100, swap: 116, out: 132, startLabel: '1:40', swapLabel: '1:56', outLabel: '2:12', overlapBars: 16 };
+    const lire = (ecoule) => p.evaluate(({ st, plan, ecoule }) => {
+      debutId = null;
+      const sug = lastSug.map((r, i) => Object.assign({}, r, { plan: plan }));
+      renderSug(sug);
+      renderNow({ id: 900 + ecoule, title: 'T', artist: 'A', key: '8A', bpm: 124, energy: 6, mesure: true, how: 'detect', ecoule: ecoule, structure: st });
+      return document.querySelector('#refD').textContent.trim();
+    }, { st, plan, ecoule });
+    await p.evaluate(({ st }) => { view = 'sug'; if (!lastSug.length) lastSug = [{ id: 1, title: 'B', artist: 'C', key: '8A', bpm: 124, total: 90, transition: 'Fondu filtre — 24 temps', delta: 0 }]; }, { st });
+    const a40 = await lire(58), top = await lire(105), apres = await lire(150), fini = await lire(400);
+    verifier('12. le rebours dit dans combien de temps lancer', /0:4[12]$/.test(a40), a40);
+    verifier('12bis. au point de lancement il le dit', /toi de jouer/.test(top), top);
+    verifier('12ter. apres la sortie il se tait', apres === '' && fini === '', apres + '|' + fini);
+    const coupe = await p.evaluate(() => {
+      poserDensite('cabine', false);
+      const e = document.querySelector('.row.best .plan'); const r = e.getBoundingClientRect();
+      return [...e.children].filter(c => c.getBoundingClientRect().right > r.right + 1).length + (e.scrollWidth > e.clientWidth + 1 ? 1 : 0);
+    });
+    verifier('12quater. les trois points de mix tiennent en entier', coupe === 0, coupe);
+    verifier('12quinquies. sans filtre, pas de « 0 titres »', await p.evaluate(() => {
+      const t = fTotal; fTotal = 0; renderFiltCount({ total: 0, restants: 0 }); const x = document.querySelector('#fN').textContent; fTotal = t; return x === ''; }));
+    await p.evaluate(() => { renderNow(null); });
+  }
+
+  /* ============================================================
      10. LES FILTRES : visibles sans etre ouverts, et effacables.
 
      « on ne voit pas que l'on a les filtres pour chercher des sons

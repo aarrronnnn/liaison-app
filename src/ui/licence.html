@@ -5,6 +5,7 @@
 <script src="./i18n-en.js"></script>
 <script src="./i18n.js"></script>
 <style>
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 /* La DA vit dans da.css. Ici, seulement ce que cette fenetre ajoute.
    Aucune police distante : hors ligne, le club coupe tout. */
 :root{--card:#FFF;--card2:#EDEAE0;--line:var(--rule);--blue2:#141DA0;--rose:var(--red);--ok:#1B7F4B}
@@ -89,8 +90,8 @@ display:flex;align-items:center;justify-content:center}
 .done .tick svg{width:30px;height:30px;color:var(--ok)}
 .done h1{font-size:26px}
 .feat-list{display:flex;flex-direction:column;gap:7px;margin:22px 0 26px;text-align:left}
-.feat-list div{font-size:13.5px;color:var(--ink2);padding-left:16px;position:relative}
-.feat-list div::before{content:"";position:absolute;left:0;top:9px;width:8px;height:1px;background:var(--blue)}
+.feat-list div{font-size:14px;color:var(--ink);padding-left:24px;position:relative}
+.feat-list div::before{content:"";position:absolute;left:1px;top:5px;width:11px;height:6px;border-left:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:rotate(-45deg)}
 
 .foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .foot .lbl{font-size:9.5px}
@@ -132,7 +133,7 @@ input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
     <h1>Le morceau d'après,<br>avant que tu le cherches.</h1>
     <p class="sub">Liaison lit ton deck en direct et ne retient que les titres qui s'enchaînent vraiment. Tu as <b id="trialDays">7 jours</b> pour l'essayer, tout est ouvert, sans carte bancaire.</p>
     <div class="feat-list">
-      <div>Il lit ta bibliothèque tout seul — rien à importer</div>
+      <div>Il lit ta bibliothèque tout seul, sans rien importer</div>
       <div>Le widget s'ouvre avec ton logiciel de mix</div>
       <div>Sessions invités, courbe de soirée, rejeu de set</div>
       <div>Tout tourne en local, même sans réseau en cabine</div>
@@ -142,10 +143,8 @@ input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
          perd le huitieme. Reponse : tout, sauf ses donnees — et le
          pass a 4,95 EUR rouvre la porte sans engagement. Autant le
          dire ici plutot que de le lui laisser decouvrir. -->
-    <p class="apres">Ensuite, <b>4,95&nbsp;€ la soirée</b> — un pass qui rouvre tout pendant
-      48 heures, parce qu'une soirée commencée samedi soir finit dimanche matin. Rien à l'année
-      si tu ne veux pas. Et si tu arrives au bout de l'essai sans avoir joué une seule soirée,
-      Liaison t'en rend sept, une fois.</p>
+    <p class="apres">Ensuite, <b>4,95&nbsp;€ la soirée</b>, sans abonnement : tout est rouvert pendant
+      48 heures. Si tu n'as joué aucune soirée pendant l'essai, Liaison te rend sept jours, une fois.</p>
     <button class="btn" id="goTrial">Commencer</button>
     <button class="link" data-go="code">J'ai un code</button>
 
@@ -157,8 +156,7 @@ input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
       <b>L'avertissement que macOS vient d'afficher est normal.</b>
       Liaison n'est pas signée par un certificat Apple payant : c'est le message
       standard pour toute application distribuée hors de l'App&nbsp;Store, et il ne dit
-      rien sur ce que fait le logiciel. Rien ne quitte ta machine — l'analyse est
-      entièrement locale.
+      rien sur ce que fait le logiciel. L'analyse est entièrement locale : rien ne quitte ta machine.
       <a href="#" id="macPlus">Pourquoi ce message, en détail</a>
     </p>
   </section>
@@ -275,8 +273,8 @@ function renderState(st) {
   const resteS = Math.max(1, (st.trialSoireesRequis | 0) - (st.trialSoirees | 0));
   if (st.tier === 'trial') {
     s.textContent = parSoirees
-      ? 'Essai — encore ' + (resteS > 1 ? resteS + ' soirées à jouer' : 'une soirée à jouer')
-      : 'Essai — ' + st.trialLeft + ' jour' + (st.trialLeft > 1 ? 's' : '') + ' restants';
+      ? 'Essai : encore ' + (resteS > 1 ? resteS + ' soirées à jouer' : 'une soirée à jouer')
+      : 'Essai : ' + st.trialLeft + ' jour' + (st.trialLeft > 1 ? 's' : '') + ' restants';
   }
   else if (st.tier === 'expire') s.textContent = 'Essai terminé';
   else s.textContent = 'Licence ' + st.label + ' — active';

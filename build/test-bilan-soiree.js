@@ -38,6 +38,14 @@ console.log('bilan de sante : soiree, invites, detection\n');
   verifier('six heures sans morceau puis un titre : nouvelle soiree', log.current.id !== avant);
   verifier('« deja passe ce soir » ne voit plus la veille', log.current.played.length === 1);
   log.vider();
+
+  /* Horloge figee : deux soirees ouvertes dans la meme milliseconde. */
+  const vraie = Date.now, fige = vraie() + 10;
+  Date.now = () => fige;
+  const a = log.open('A').id, b = log.open('B').id, c = log.open('C').id;
+  Date.now = vraie;
+  verifier('trois soirees dans la meme milliseconde : trois identifiants', a < b && b < c, [a, b, c].join(' '));
+  log.vider();
 }
 
 /* ---------- 2. X-Forwarded-For ne fabrique pas de telephones ---------- */

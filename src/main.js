@@ -2164,6 +2164,9 @@ function setCurrent(track, how) {
   }
 
   current = track;
+  /* L'instant ou le morceau a ete vu : c'est ce qui permet au widget
+     de compter les secondes jusqu'au point de lancement. */
+  if (track) currentDepuis = Date.now();
   /* Il vient d'en jouer un : cette ecriture et cette famille cessent
      d'etre etrangeres a son repertoire pour le reste de la soiree. */
   try { repertoire.ouvrir(track, repOuvertes); } catch (e) {}
@@ -2201,6 +2204,7 @@ function setCurrent(track, how) {
    structure.
    ------------------------------------------------------------ */
 let commentIl = 'auto';
+let currentDepuis = 0;
 /* Une seule forme pour « ce qui tourne ». now:get (widget qui
    s'ouvre alors qu'un morceau joue deja) renvoyait une version
    amputee : ni `mesure`, ni `how`, ni `horsBiblio` — l'energie
@@ -2215,6 +2219,9 @@ function payloadNow() {
     horsBiblio: !!current.horsBiblio, sansFichier: !!current.sansFichier,
     tempoDeduit: !!current.bpmDeduit, tempoCorrige: !!current.bpmCorrige,
     tonaliteDeduite: !!current.keyDeduite, tonaliteCorrigee: !!current.keyCorrigee,
+    /* secondes ecoulees depuis la detection, et non une date : le
+       widget n'a pas a partager l'horloge du processus principal */
+    ecoule: currentDepuis ? Math.max(0, (Date.now() - currentDepuis) / 1000) : null,
     structure: structures.get(current.id) || null
   } : null;
 }
@@ -3913,7 +3920,10 @@ ipcMain.handle('widget:close', () => { if (widget) widget.hide(); });
      — le minuteur est arrete des que la fenetre disparait. Une
        animation sur une fenetre detruite, c'est un plantage.
    ============================================================ */
-let tweenHauteur = null;
+/* Une animation PAR FENETRE. Elle etait partagee : au premier
+   lancement, le widget annulait celle de la fenetre d'accueil, qui
+   restait trop courte avec le bouton « Commencer » sous le bord. */
+const tweens = new WeakMap();
 const HAUTEUR_IMAGES = 12;          /* ~180 ms a 60 images/seconde */
 const HAUTEUR_SEUIL = 8;            /* en deca, on ne bouge pas en douceur */
 
@@ -3938,7 +3948,7 @@ function poserHauteur(win, cible) {
   }
   if (Math.abs(b.height - h) < 1) return { hauteur: h, max: hMax };
 
-  if (tweenHauteur) { clearInterval(tweenHauteur); tweenHauteur = null; }
+  if (tweens.has(win)) { clearInterval(tweens.get(win)); tweens.delete(win); }
 
   /* Un petit reajustement se fait sec : c'est imperceptible, et
      l'animer ferait vibrer le widget a chaque morceau. */
@@ -3949,15 +3959,16 @@ function poserHauteur(win, cible) {
 
   const depart = b.height;
   let i = 0;
-  tweenHauteur = setInterval(() => {
-    if (!win || win.isDestroyed()) { clearInterval(tweenHauteur); tweenHauteur = null; return; }
+  const tic = setInterval(() => {
+    if (!win || win.isDestroyed()) { clearInterval(tic); tweens.delete(win); return; }
     i++;
     const t = Math.min(1, i / HAUTEUR_IMAGES);
     const v = Math.round(depart + (h - depart) * douceur(t));
     try { win.setBounds(Object.assign(win.getBounds(), { height: v })); } catch (err) {}
-    if (t >= 1) { clearInterval(tweenHauteur); tweenHauteur = null; }
+    if (t >= 1) { clearInterval(tic); tweens.delete(win); }
   }, 16);
-  if (tweenHauteur.unref) tweenHauteur.unref();
+  tweens.set(win, tic);
+  if (tic.unref) tic.unref();
   return { hauteur: h, max: hMax };
 }
 

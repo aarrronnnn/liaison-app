@@ -1616,6 +1616,32 @@ svg.bande .ax{font-family:var(--m);font-size:10px;fill:var(--ink2)}
 .ench .tt u{display:block;text-decoration:none;color:var(--blueTxt);font-weight:700;margin:1px 0}
 .ench .mt{font-family:var(--m);font-size:10.5px;color:var(--ink2);text-align:right;line-height:1.5}
 #dbOut .vide,#rjRes .vide,#tlListe .vide,#pListe .vide{max-width:none;margin:0;font-size:13px;color:var(--ink2);padding:12px 14px;border:1px dashed var(--line);border-radius:11px}
+
+/* ============================================================
+   1.6.0 : LE REGLAGE D'ABORD.
+
+   A 940 x 720, il fallait passer 440 px d'en-tete (tuiles, sur-titre,
+   titre, phrase, mots-cles) avant d'arriver au premier reglage. Les
+   tuiles deviennent une ligne ; le sur-titre et les mots-cles
+   quittent l'ecran mais restent dans la page : la recherche des
+   reglages les lit.
+   ============================================================ */
+.wrap{padding-top:22px}
+.bandeau{gap:8px;margin-bottom:20px}
+.tuile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:8px;padding:10px 13px 11px;border-radius:12px}
+.tuile .tl{grid-column:1/-1;margin-bottom:3px;font-family:var(--b);font-size:11.5px;letter-spacing:0;text-transform:none}
+.tuile b{font-size:19px;grid-column:1/-1}
+.tuile .ts{grid-column:1/-1;margin-top:3px;font-size:11.5px}
+.panh .paneb,.panh .mots{display:none}
+.panh{padding-bottom:14px;margin-bottom:16px}
+.panh h2{margin-bottom:6px}
+.panh .phrase{font-size:15.5px;margin-bottom:0}
+.panh .detail{margin-top:8px}
+.panh .detail>summary{font-family:var(--b);font-size:12.5px;letter-spacing:0;text-transform:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 38%,transparent)}
 </style></head><body><div class="wrap">
 
 <h1><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.4 3.4 10 12l-6.6 8.6" stroke="var(--blue)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.6 3.4 14 12l6.6 8.6" stroke="var(--rose)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg> Liaison</h1>

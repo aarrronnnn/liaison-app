@@ -397,7 +397,14 @@ class SetLog {
   vider() { try { this._save(true); } catch (e) {} }
 
   open(name, pack, soiree) {
-    this.current = { id: Date.now(), name: name, pack: pack, at: new Date().toISOString(), played: [] };
+    /* L'identifiant est une date en millisecondes, et deux soirees
+       peuvent s'ouvrir dans la meme : la seconde heritait alors de
+       l'identifiant de la premiere, et le debrief, la tracklist et
+       « deja passe ce soir » les confondaient. On garantit donc un
+       identifiant strictement plus grand que tous ceux deja ecrits. */
+    let id = Date.now();
+    for (const s of this.sets) if (s && Number(s.id) >= id) id = Number(s.id) + 1;
+    this.current = { id: id, name: name, pack: pack, at: new Date().toISOString(), played: [] };
     /* La fiche de soiree armee au moment ou le set commence : c'est
        ce qui relie « Mariage Lea & Sam » a ce qui y a ete joue, meme
        si la fiche est renommee ensuite. */
