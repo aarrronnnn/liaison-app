@@ -105,6 +105,11 @@ color:var(--ink3);cursor:pointer}
 .macnote a{display:inline-block;margin-top:7px;color:var(--blue);text-decoration:underline;
   text-underline-offset:3px}
 
+/* La case de la mesure : lisible, sans crier. */
+.compte{display:flex;gap:11px;align-items:flex-start;margin-top:18px;text-align:left;font-size:12.5px;line-height:1.55;color:var(--ink2);cursor:pointer}
+.compte b{color:var(--ink);font-weight:600}
+.compte input{flex:none;width:17px;height:17px;margin:1px 0 0;padding:0;accent-color:var(--blue);box-shadow:none}
+
 /* LA COUCHE 1.6 — la meme finition que les reglages : boutons en
    Grotesk, angles doux, un seul halo sur l'action principale. */
 .btn{font-family:var(--b);font-size:14px;font-weight:600;letter-spacing:.005em;text-transform:none;border-radius:11px;
@@ -145,6 +150,7 @@ input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
          dire ici plutot que de le lui laisser decouvrir. -->
     <p class="apres">Ensuite, <b>4,95&nbsp;€ la soirée</b>, sans abonnement : tout est rouvert pendant
       48 heures. Si tu n'as joué aucune soirée pendant l'essai, Liaison te rend sept jours, une fois.</p>
+    <p class="apres" id="demoNote" hidden>Le widget est déjà à l'écran, sur une soirée d'exemple.</p>
     <button class="btn" id="goTrial">Commencer</button>
     <button class="link" data-go="code">J'ai un code</button>
 
@@ -156,9 +162,14 @@ input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
       <b>L'avertissement que macOS vient d'afficher est normal.</b>
       Liaison n'est pas signée par un certificat Apple payant : c'est le message
       standard pour toute application distribuée hors de l'App&nbsp;Store, et il ne dit
-      rien sur ce que fait le logiciel. L'analyse est entièrement locale : rien ne quitte ta machine.
+      rien sur ce que fait le logiciel. L'analyse est entièrement locale : ta musique ne quitte pas ta machine.
       <a href="#" id="macPlus">Pourquoi ce message, en détail</a>
     </p>
+    <!-- Prevenir AVANT de compter, au meme endroit que la case qui
+         l'empeche. Rien ne part tant que cette fenetre est ouverte. -->
+    <label class="compte" id="compte"><input type="checkbox" id="optCompte" checked>
+      <span><b>Compter mon installation, sans identifiant.</b> Sept étapes au plus, une fois chacune, de
+      l'installation à tes premières soirées. Jamais un titre, jamais pendant que tu mixes. Le détail est dans les réglages.</span></label>
   </section>
 
   <!-- ============ offres ============ -->
@@ -246,7 +257,7 @@ function ajusterHauteur() {
      fenetre, et la mesure ne sert plus a rien. */
   const bas = v.getBoundingClientRect().bottom + window.scrollY;
   const marge = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
-  const h = Math.ceil(bas + marge + 8);
+  const h = Math.ceil(bas + marge + 32);
   /* Au-dela du plafond, la fenetre ne grandit plus : le contenu
      defile. Mieux vaut faire defiler que couper un bouton. */
   document.body.style.overflowY = h > 900 ? 'auto' : '';
@@ -293,6 +304,7 @@ document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => {
 });
 $('#alreadyPaid').onclick = () => go('code');
 $('#goTrial').onclick = () => window.liaison.closeLicence();
+$('#optCompte').onchange = e => window.liaison.mesureChoisir(e.target.checked);
 $('#close').onclick = () => window.liaison.closeLicence();
 
 /* --- saisie du code --- */
@@ -341,6 +353,7 @@ $('#activate').onclick = async () => {
 };
 
 window.liaison.on('license', renderState);
+window.liaison.on('demo', d => { $('#demoNote').hidden = !(d && d.actif); ajusterHauteur(); });
 
 /* La note macOS ne s'affiche que la ou l'avertissement existe.
    Sur Windows, SmartScreen a son propre message et sa propre page. */
@@ -353,7 +366,7 @@ if (surMac || surWin) {
     n.innerHTML = '<b>L\'écran bleu que Windows vient d\'afficher est normal.</b> ' +
       'Liaison n\'a pas de certificat d\'éditeur payant : SmartScreen affiche cet écran pour ' +
       'toute application encore peu téléchargée, et il ne dit rien sur ce que fait le logiciel. ' +
-      'Rien ne quitte ta machine — l\'analyse est entièrement locale. ' +
+      'Ta musique ne quitte pas ta machine : l\'analyse est entièrement locale. ' +
       '<a href="#" id="macPlus">Pourquoi ce message, en détail</a>';
   }
   $('#macPlus').onclick = e => {
@@ -428,6 +441,10 @@ async function poserLeBilan() {
   $('#ico').src = await window.liaison.iconDataUrl();
   const st = await window.liaison.licenseStatus();
   renderState(st);
+  try {
+    const c = await window.liaison.getConfig();
+    $('#optCompte').checked = c.config.mesure !== 'non';
+  } catch (e) {}
   const view = new URLSearchParams(location.search).get('v')
     || (st.tier === 'expire' && st.trialLeft <= 0 ? 'plans' : st.key ? 'plans' : 'welcome');
   if (view === 'plans' && st.tier === 'expire') {

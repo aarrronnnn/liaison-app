@@ -19,9 +19,10 @@ bibliotheque s'enchainent le mieux apres celui-la**, en direct, et
 pourquoi.
 
 Rien ne sort de la machine : la bibliotheque, l'analyse audio et les
-suggestions sont locales. Le reseau ne sert qu'a trois choses —
-verifier la licence, annoncer une mise a jour, et servir la page des
-invites en Wi-Fi local.
+suggestions sont locales. Le reseau ne sert qu'a verifier la licence,
+annoncer une mise a jour, servir les invites, et — si la case de
+l'accueil est restee cochee — compter au plus sept etapes, sans
+identifiant et jamais pendant un set (`mesure.js`).
 
 Le produit se vend a la licence depuis **liaisondj.app**.
 
@@ -198,6 +199,8 @@ C'est le coeur. Neuf etapes, du materiel jusqu'au widget.
 | `clientlist.js` | Titres demandes et liste rouge : texte colle, CSV, ou playlist Spotify. |
 | `acquire.js` | Le titre demande n'est pas dans la bibliotheque : ou l'acheter, ou l'a-t-il deja sous un autre nom. |
 | `landing.js` | L'atterrissage : finir a l'heure annoncee sans bruler sa derniere cartouche trop tot. |
+| `demo.js` | La soiree d'exemple du premier lancement : 24 morceaux inventes, le VRAI moteur. Pure. Pendant qu'elle tourne, `send()` retient les canaux `now`/`suggestions`/`pris`/`bulle`, et rien n'est ecrit (ni journal, ni gouts, ni reglages). Elle cede des qu'un logiciel de mix s'ouvre ou qu'un vrai morceau est detecte. |
+| `mesure.js` | Le comptage anonyme : sept etapes, une fois chacune. Rien avant la fermeture de l'accueil, rien si `activeApp`, aucun identifiant. Une installation d'avant la 1.7.0 n'envoie rien. Cote site : `lib/compte.js`. |
 | `moments.js` | Les deux moments de l'essai (rappel, fin), isoles pour etre testables. |
 | `session.js` | Serveur des invites en Wi-Fi local, QR, journal du set, persistance. |
 | `debrief.js` | Le retour de fin de soiree : courbe d'energie, meilleurs enchainements, variete. |

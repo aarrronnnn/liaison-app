@@ -29,6 +29,6 @@ v('ecran normal : rien ne bouge', r.x === 100 && r.y === 100 && r.width === W &&
 const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'main.js'), 'utf8');
 v('le raccourci de secours ramene le widget a l\'ecran', /ramenerWidget\(\);\s+\/\* le filet/.test(src));
 v('ecran branche / debranche : le widget est ramene', /display-removed/.test(src) && /display-metrics-changed/.test(src));
-v('la hauteur demandee est bornee a l\'ecran', /Math\.min\(900, hMax, Math\.round\(cible\)\)/.test(src));
+v('la hauteur demandee est bornee a l\'ecran', /Math\.min\(900 \+ cadre, hMax, Math\.round\(cible\) \+ cadre\)/.test(src));
 console.log('\n' + (ko ? ko + ' RATE(S)' : 'ecrans : le widget reste visible, quel que soit l\'ecran.'));
 process.exit(ko ? 1 : 0);

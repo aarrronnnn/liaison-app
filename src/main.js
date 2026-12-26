@@ -16,6 +16,8 @@ const { reshuffle } = require('./setbuilder');
 const autolib = require('./autolibrary');
 const exterieur = require('./exterieur');
 const incidents = require('./incidents');
+const demomod = require('./demo');
+const mesure = require('./mesure');
 const { AppWatcher } = require('./watcher');
 const { StructurePool, StructureCache } = require('./structure');
 const { AnalysisService } = require('./analysis');
@@ -546,7 +548,12 @@ function saveConfig() {
   for (const k of FILTRES_INSTANT) delete surDisque[k];
   ecrire.ecrireJSON(CFG(), surDisque);
 }
+/* Pendant la demo, le widget montre des morceaux inventes. Un import
+   qui se termine ou une analyse qui avance enverrait par-dessus la
+   liste — vide — de la vraie bibliotheque : ces canaux-la attendent. */
+const CANAUX_DEMO = new Set(['now', 'suggestions', 'pris', 'bulle']);
 const send = (ch, payload) => {
+  if (demo && CANAUX_DEMO.has(ch)) return;
   for (const w of [widget, settings]) if (w && !w.isDestroyed()) w.webContents.send(ch, payload);
 };
 
@@ -779,7 +786,8 @@ function createWidget() {
   /* A chaque affichage : le reglage se perd au retour d'un
      masquage ou d'un changement d'espace. */
   widget.on('show', () => poserAuDessus(widget));
-  widget.on('closed', () => { widget = null; });
+  widget.on('closed', () => { widget = null; arreterDemo('ferme'); });
+  widget.on('hide', () => arreterDemo('masque'));
   widget.on('moved', retenirPosition);
   widget.on('close', e => { if (!app.isQuitting) { e.preventDefault(); widget.hide(); } });
 }
@@ -813,8 +821,102 @@ function openLicence(view) {
   });
   licence.loadFile(path.join(__dirname, 'ui', 'licence.html'), avecLangue(view ? { search: 'v=' + view } : undefined));
   licence.once('ready-to-show', () => licence.show());
-  licence.on('closed', () => { licence = null; });
+  licence.on('closed', () => { licence = null; if (accueilVu) { accueilVu = false; apresAccueil(); } });
+  if (view === 'welcome') accueilVu = true;
 }
+
+/* ============================================================
+   LA DEMO (src/demo.js).
+
+   main.js ne lui donne que le rythme : montrer un morceau, attendre
+   son point de lancement, enchainer. Elle cede la place des qu'un
+   vrai logiciel de mix s'ouvre ou qu'un vrai morceau est detecte —
+   une demo par-dessus une soiree serait la pire des idees.
+   ============================================================ */
+let demo = null, demoDepuis = 0, demoMinuteur = null, demoVue = false;
+function versWidget(ch, payload) {
+  if (widget && !widget.isDestroyed()) widget.webContents.send(ch, payload);
+}
+/* L'accueil le montre aussi : « le widget est deja a l'ecran ». */
+function direDemo(d) {
+  versWidget('demo', d);
+  if (licence && !licence.isDestroyed()) licence.webContents.send('demo', d);
+}
+function demoNow() { return demo.now((Date.now() - demoDepuis) / 1000); }
+function demoEtape() {
+  clearTimeout(demoMinuteur);
+  demoDepuis = Date.now();
+  versWidget('now', demoNow());
+  versWidget('suggestions', demo.suggestions(4));
+  if (demo.vus() === 4) { demoVue = true; noterEtape('demo'); }
+  demoMinuteur = setTimeout(() => {
+    if (!demo) return;
+    const id = demo.finie() ? null : demo.suivant();
+    if (id == null) return arreterDemo('fin');
+    demoCharger(id, false);
+  }, (demomod.AVANT + demomod.APRES) * 1000);
+}
+function demoCharger(id, parLeDJ) {
+  const p = demo && demo.charger(id, parLeDJ);
+  if (!p) return false;
+  versWidget('pris', p);
+  if (parLeDJ) { demoVue = true; noterEtape('demo'); }
+  demoEtape();
+  return true;
+}
+function demarrerDemo() {
+  if (demo) return { ok: true };
+  if (activeApp || watcher.current().length) return { ok: false, raison: 'Ton logiciel de mix est ouvert : Liaison travaille déjà pour de vrai.' };
+  if (!widget || widget.isDestroyed()) createWidget();
+  demo = demomod.creer(engine);
+  poserAuDessus(widget);
+  ramenerWidget();
+  widget.showInactive ? widget.showInactive() : widget.show();
+  direDemo({ actif: true });
+  demoEtape();
+  return { ok: true };
+}
+/** @param {string} raison fin | bouton | logiciel | masque | ferme */
+function arreterDemo(raison) {
+  if (!demo) return;
+  clearTimeout(demoMinuteur);
+  demo = null;
+  direDemo({ actif: false, raison: raison });
+  /* le widget retrouve ce qui est vrai : souvent rien, et il le dit */
+  envoyerNow();
+  send('suggestions', computeSuggestions(config.suggestCount));
+  send('bulle', etatBulle());
+}
+ipcMain.handle('demo:demarrer', () => demarrerDemo());
+ipcMain.handle('demo:arreter', () => { arreterDemo('bouton'); return true; });
+
+/* ============================================================
+   LA MESURE (src/mesure.js) — quand on note, quand on envoie.
+   ============================================================ */
+let accueilVu = false;
+function noterEtape(e) { try { mesure.noter(ecrire, DIR(), config.mesure, e); } catch (err) {} }
+function envoyerMesure() {
+  return mesure.partir({
+    ecrire: ecrire, dossier: DIR(), accord: config.mesure, enSet: !!activeApp,
+    version: app.getVersion(), plateforme: process.platform, langue: langue(),
+    envoyer: c => incidents.envoyer((process.env.LIAISON_API || 'https://liaisondj.app') + '/api/compte', c, incidents.DELAI_MS)
+  }).catch(() => 0);
+}
+/* La fenetre d'accueil vient de se fermer : la case y etait, avec ce
+   qu'elle fait. Decochee, config.mesure vaut deja 'non'. */
+function apresAccueil() {
+  if (config.mesure === undefined) { config.mesure = 'oui'; saveConfig(); }
+  noterEtape('premier');
+  if (demoVue) noterEtape('demo');      /* vue pendant que l'accueil etait ouvert */
+  const m = setTimeout(envoyerMesure, 1500); if (m.unref) m.unref();
+}
+function choisirMesure(oui) {
+  config.mesure = oui ? 'oui' : 'non';
+  saveConfig();
+  if (!oui) mesure.oublier(ecrire, DIR());
+  return config.mesure;
+}
+ipcMain.handle('mesure:choisir', (e, oui) => choisirMesure(!!oui));
 
 /* CARTE 1.10 — ouvrir les reglages sur une rubrique precise (et, pour
    le debrief, sur une soiree). La fenetre peut ne pas exister encore :
@@ -1828,6 +1930,7 @@ function raisonDuVide(cur, vivier, tam) {
 }
 
 function computeSuggestions(limit) {
+  if (demo) return demo.suggestions(4);
   if (!current) return [];
 
   /* ------------------------------------------------------------
@@ -2089,6 +2192,8 @@ function adopterTexte(texte, how) {
 }
 
 function setCurrent(track, how) {
+  if (demo) arreterDemo('logiciel');
+  if (track && how !== 'manuel') noterEtape('deck');
   /* ------------------------------------------------------------
      Le seul moment ou Liaison apprend quelque chose.
 
@@ -2423,7 +2528,7 @@ now.on('deck', st => {
 /* ---------------- IPC ---------------- */
 ipcMain.handle('locales:pack', (e, country, event) => locales.compose(country, event));
 ipcMain.handle('config:get', () => ({ config: config, version: app.getVersion(), countries: locales.COUNTRIES, events: locales.EVENTS, libraryCount: library.length,
-  detected: autolib.detect(), running: watcher.current().map(a => ({ id: a.id, label: a.label })),
+  demo: !!demo, detected: autolib.detect(), running: watcher.current().map(a => ({ id: a.id, label: a.label })),
   /* La licence n'existe qu'apres app.whenReady(). Une fenetre ne
      peut pas interroger avant, en principe — mais « en principe »
      ne suffit pas pour une ligne qui, si elle jette, empeche
@@ -2440,6 +2545,12 @@ const DECOR = ['theme', 'densite', 'opacity', 'langue', 'djNom', 'carteFormat', 
 
 ipcMain.handle('config:set', (e, patch) => {
   const p = patch || {};
+  /* En demo, la pente choisie ne vaut que pour la demo : on ne regle
+     pas la premiere vraie soiree en jouant avec un exemple. */
+  if (demo && Object.keys(p).length && Object.keys(p).every(k => k === 'arc' || k === 'mode')) {
+    if (p.arc) { demo.pente(p.arc); versWidget('suggestions', demo.suggestions(4)); }
+    return Object.assign({}, config, p);
+  }
   const avantLangue = langue();
   Object.assign(config, p); saveConfig();
   /* SOIREE 1.8 : le contexte regle a la main suit la fiche armee. */
@@ -2766,7 +2877,7 @@ ipcMain.handle('client:remove', (e, opt) => {
   return { ok: true, stats: clientSet.stats };
 });
 
-ipcMain.handle('structure:get', (e, id) => structures.get(id) || null);
+ipcMain.handle('structure:get', (e, id) => demo ? demo.structure(id) : structures.get(id) || null);
 
 /* ------------------------------------------------------------
    Ce que Liaison a appris, en clair.
@@ -2965,6 +3076,7 @@ ipcMain.handle('analysis:state', () => {
    joue » : quand la piste se vide, le titre qui a marche il y a une
    heure est justement le bon. */
 ipcMain.handle('rescue', () => {
+  if (demo) return demo.secours();
   if (!current) return [];
   const secours = filtersmod.apply(library, {
     crate: config.fCrate ? (function () {
@@ -3006,11 +3118,12 @@ ipcMain.handle('rescue', () => {
   });
 });
 
-ipcMain.handle('now:get', () => payloadNow());
+ipcMain.handle('now:get', () => demo ? demoNow() : payloadNow());
 
 /* Chargement : on met le titre dans le presse-papier, on ecrit une
    playlist M3U que le logiciel peut ouvrir, et on peut reveler le fichier. */
 ipcMain.handle('track:load', (e, id) => {
+  if (demo) return { ok: demoCharger(id, true), demo: true };
   const t = library.find(x => x.id === id);
   if (!t) return { ok: false };
   clipboard.writeText(t.title);
@@ -3945,7 +4058,12 @@ function poserHauteur(win, cible) {
   const b = win.getBounds();
   const wa = zoneUtile(b);
   const hMax = Math.max(120, wa.height - 2 * MARGE_ECRAN);
-  const h = Math.max(120, Math.min(900, hMax, Math.round(cible)));
+  /* La page demande la hauteur de son CONTENU. Une fenetre a barre de
+     titre (l'accueil sous Windows) en perd une trentaine de pixels : le
+     bas de l'accueil etait coupe d'autant. */
+  let cadre = 0;
+  try { cadre = Math.max(0, b.height - win.getContentSize()[1]) || 0; } catch (e) {}
+  const h = Math.max(120, Math.min(900 + cadre, hMax, Math.round(cible) + cadre));
   /* Grandir vers le bas ne doit pas passer sous la barre des taches :
      on remonte le widget d'autant, d'un coup, avant d'animer. */
   const basMax = wa.y + wa.height - MARGE_ECRAN;
@@ -4015,6 +4133,7 @@ function refreshTray() {
     { type: 'separator' },
     { label: 'Afficher le widget', click: () => widget && widget.show() },
     { label: 'Masquer le widget', click: () => widget && widget.hide() },
+    ...(running.length ? [] : [{ label: 'Voir la démo', click: () => { demarrerDemo(); } }]),
     { label: 'Licence…', click: () => openLicence() },
     { label: 'Réglages…', click: openSettings },
     /* La langue, a deux clics de n'importe ou : au premier lancement
@@ -4046,6 +4165,7 @@ function refreshTray() {
 /* ---------------- surveillance des logiciels de mix ---------------- */
 function wireWatcher() {
   watcher.on('open', async app_ => {
+    arreterDemo('logiciel');
     activeApp = app_;
     reglerCadence();
     send('app', { id: app_.id, label: app_.label, open: true });
@@ -4129,6 +4249,14 @@ function wireWatcher() {
       reglerCadence();
       if (config.autoWidget && widget) widget.hide();
       setTimeout(prevenirPanneDifferee, 1500);
+      /* Le set est fini, le logiciel est ferme : c'est le moment de
+         compter la soiree, et le seul ou l'envoi est permis. */
+      setTimeout(() => {
+        let n = 0; try { n = setlog.soireesJouees(); } catch (e) {}
+        if (n >= 1) noterEtape('soiree1');
+        if (n >= 2) noterEtape('soiree2');
+        envoyerMesure();
+      }, 20000);
       direBonneSoiree();
     }
     refreshTray();
@@ -4200,6 +4328,7 @@ function buildMenu() {
     submenu: [
       { label: 'Afficher le widget', click: () => { if (widget) { widget.show(); widget.focus(); } } },
       { label: 'Masquer le widget', click: () => { if (widget) widget.hide(); } },
+      { label: 'Voir la démo', click: () => { demarrerDemo(); } },
       { type: 'separator' },
       { label: 'Taille réelle', role: 'resetZoom' },
       { label: 'Agrandir', role: 'zoomIn' },
@@ -4333,10 +4462,19 @@ app.whenReady().then(async () => {
      l'app existe. */
   const minuteurIncidents = setTimeout(() => { envoyerIncidents(); }, 6000);
   if (minuteurIncidents.unref) minuteurIncidents.unref();
+  const minuteurMesure = setTimeout(() => {
+    if (library.length >= 50) noterEtape('biblio');
+    if (mesure.retourDu(ecrire, DIR())) noterEtape('retour7');
+    envoyerMesure();
+  }, 30000);
+  if (minuteurMesure.unref) minuteurMesure.unref();
   if (!license.state.seenWelcome) {
     license.state.seenWelcome = Date.now();
     license._save();
     openLicence('welcome');
+    /* Le widget reste cache tant qu'aucun logiciel de mix ne tourne :
+       sans la demo, on refermait l'accueil sans l'avoir jamais vu. */
+    setTimeout(demarrerDemo, 1200);
   }
   if (config.autoLibrary) autoImport().then(refreshTray).catch(e => console.warn('import :', e && e.message));
   else if (config.libraryPath) importLibrary(config.libraryMode, config.libraryPath)

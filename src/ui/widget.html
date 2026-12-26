@@ -546,6 +546,9 @@ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ref.pris{animation:lzLueur 1.2s ease-out}
 .serie{margin-left:auto;font-family:var(--m);font-size:9px;font-weight:700;letter-spacing:.12em;
 text-transform:uppercase;color:var(--blueTxt);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+/* Sans cette ligne, « hidden » ne cachait rien : le display du dessus
+   gagnait, et « 3 d'affilee » restait quand le DJ avait pris autre chose. */
+.serie[hidden]{display:none}
 .serie svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .serie.pop{animation:lzPop .42s cubic-bezier(.2,1.4,.4,1)}
 .row:active{transform:scale(.995)}
@@ -601,6 +604,12 @@ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .foot .st:empty{display:none;margin:0}
 .licbar{display:none;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--wire)}
 .licbar.on{display:flex}
+/* En demo : ni filtres, ni recherche, ni invites — ils agiraient sur la
+   vraie bibliotheque pendant que la liste en montre une fausse. */
+body.demo #rail,body.demo #tiroir,body.demo #search,body.demo #land,body.demo #anBar,body.demo #bulBar,
+body.demo #btnSearch,body.demo #btnBulle,body.demo #btnLand,body.demo #btnReq{display:none!important}
+body.demo .row{cursor:default}body.demo .row::after{display:none}
+#demoTxt{white-space:normal;line-height:1.45}
 /* ------------------------------------------------------------
    LE MESSAGE PASSAGER PASSE AU-DESSUS. DE TOUT.
 
@@ -1424,6 +1433,13 @@ body[data-densite="cabine"] .list{max-height:252px}
      personne ne veut d'un widget qui redemarre a une heure du matin.
      Et « Plus tard » vaut pour cette version-la seulement — la
      suivante reposera la question. -->
+<!-- La demo : tant qu'elle tourne, le widget dit que rien n'est vrai
+     dans ces titres. Le bandeau reste ensuite pour la suite. -->
+<div class="licbar" id="demoBar">
+  <span class="lbl" id="demoTxt" style="color:var(--blueTxt)"></span>
+  <button class="chip" id="demoBtn" style="margin-left:auto"></button>
+</div>
+
 <div class="licbar" id="majBar">
   <span class="lbl" id="majTxt" style="color:var(--blueTxt)"></span>
   <button class="chip" id="majVoir" style="margin-left:auto">Voir</button>
@@ -1682,7 +1698,7 @@ function renderNow(n) {
   curNow = n;
   const carte = document.querySelector('.ref');
   if (carte) carte.classList.toggle('live', !!n);
-  $('#refLbl').textContent = n ? (n.how === 'manuel' ? 'Déclaré à la main' : 'Sur le deck')
+  $('#refLbl').textContent = n ? (n.how === 'manuel' ? 'Déclaré à la main' : n.how === 'demo' ? 'Démo' : 'Sur le deck')
     : (etatAn.library ? 'Lance un morceau' : 'En attente');
   $('#refT').textContent = n ? n.title : '—';
   $('#refA').textContent = n ? (n.artist || '') : '—';
@@ -1810,7 +1826,8 @@ let etatAn = { library: 0, analyses: 0, offline: 0, restants: 0, sansFils: false
 function conseilHTML(c) {
   return '<div class="empty conseil"><b>' + esc(c.titre) + '</b>' + esc(c.texte) +
          '<ol class="marche">' + (c.marche || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' +
-         (c.repli ? '<span class="repli">' + esc(c.repli) + '</span>' : '') + '</div>';
+         (c.repli ? '<span class="repli">' + esc(c.repli) + '</span>' : '') +
+         (!curNow ? '<button class="ouvrir" data-demo>Voir la démo</button>' : '') + '</div>';
 }
 
 /* Le conseil qui correspond au moment : on ne parle pas de l'export
@@ -1934,7 +1951,7 @@ function renderSug(list) {
         <span class="n" data-brut>${esc(r.title)}</span>
         <span class="mm">${r.horsFenetre || r.horsRepertoire || r.cloture || r.client || r.horsBulle || (r.deja && r.deja.texte) ? `<span class="bd">${r.horsFenetre ? '<span class="hf">HORS FENÊTRE</span>' : ''}${r.horsRepertoire ? (r.horsFenetre?' · ':'') + '<span class="hr">' + esc(r.horsRepertoire.toUpperCase()) + '</span>' : ''}${r.cloture ? ((r.horsFenetre||r.horsRepertoire)?' · ':'') + '<span class="clo">CLÔTURE</span>' : ''}${r.horsBulle ? ((r.horsFenetre||r.horsRepertoire||r.cloture)?' · ':'') + '<span class="hb">HORS BULLE</span>' : ''}${r.client ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.horsBulle)?' · ':'') + '<span class="ask">DEMANDÉ</span>' : ''}${r.deja && r.deja.texte ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.client||r.horsBulle)?' · ':'') + dejaBrut(r) : ''}</span>` : ''}<span class="fx">${keyHTML(r)} ${transHTML(r.transition)}${r.trend >= 70 ? ' · <span class="up">TENDANCE</span>' : ''}${r.relance ? ' · <span class="up">RELANCE</span>' : ''}</span><span class="ar" data-brut>${esc(r.artist || '')}</span></span>
       </span>
-      <button class="go" data-id="${r.id}">Copier</button>
+      <button class="go" data-id="${r.id}">${enDemo ? 'Lancer' : 'Copier'}</button>
       ${planHTML(r)}
     </div>`).join('');
   renderStrip(curStruct, list[0] && list[0].plan);
@@ -1959,7 +1976,7 @@ function renderSos(list) {
         <span class="n" data-brut>${esc(r.title)}</span>
         <span class="mm">${r.client || r.horsBulle || (r.deja && r.deja.texte) ? `<span class="bd">${r.horsBulle ? '<span class="hb">HORS BULLE</span>' : ''}${r.client ? (r.horsBulle?' · ':'') + '<span class="ask">DEMANDÉ</span>' : ''}${r.deja && r.deja.texte ? ((r.client||r.horsBulle)?' · ':'') + dejaBrut(r) : ''}</span>` : ''}<span class="fx">${keyHTML(r)} · É ${r.energy} · ${esc(r.why)}</span><span class="ar" data-brut>${esc(r.artist || '')}</span></span>
       </span>
-      <button class="go" data-id="${r.id}">Copier</button>
+      <button class="go" data-id="${r.id}">${enDemo ? 'Lancer' : 'Copier'}</button>
       ${planHTML(r)}
     </div>`).join('');
   fitHeight();
@@ -1970,6 +1987,7 @@ function renderSos(list) {
 $('#list').addEventListener('click', async e => {
   const b = e.target.closest('.go'); if (!b) return;
   const r = await window.liaison.loadTrack(Number(b.dataset.id));
+  if (r && r.demo) { if (view !== 'sug') backToSug(); return; }
   if (r && r.ok) {
     /* Le bouton repond lui-meme : l'oeil est deja dessus. */
     if (!b.dataset.txt) b.dataset.txt = b.textContent;
@@ -2076,6 +2094,7 @@ window.liaison.on('bulle', renderBulle);
 $('#btnSettings').onclick = () => window.liaison.openSettings();
 $('#btnHide').onclick = () => window.liaison.hideWidget();
 function ouvrirRecherche(on) {
+  if (enDemo && on) return;
   $('#search').classList.toggle('on', on);
   $('#btnSearch').setAttribute('aria-expanded', on ? 'true' : 'false');
   if (on) $('#q').focus();
@@ -2831,6 +2850,7 @@ document.addEventListener('dragstart', e => {
    qu'on peut la glisser : on retire la poignee des le rendu. */
 async function marquerGlissables() {
   const lignes = document.querySelectorAll('[data-drag]');
+  if (enDemo) { for (const l of lignes) { l.removeAttribute('draggable'); l.removeAttribute('title'); } return; }
   for (const l of lignes) {
     try {
       const ok = await window.liaison.dragPossible(Number(l.dataset.drag));
@@ -2838,6 +2858,42 @@ async function marquerGlissables() {
     } catch (e) {}
   }
 }
+
+/* ------------------------------------------------------------
+   La demo, cote widget. main.js envoie les morceaux par les canaux
+   ordinaires : ici on ne fait que dire que c'en est une.
+   ------------------------------------------------------------ */
+let enDemo = false;
+function renderDemo(d) {
+  const avant = enDemo;
+  enDemo = !!(d && d.actif);
+  document.body.classList.toggle('demo', enDemo);
+  const bar = $('#demoBar');
+  const suite = !enDemo && d && (d.raison === 'fin' || d.raison === 'bouton');
+  bar.classList.toggle('on', enDemo || !!suite);
+  if (enDemo) {
+    $('#demoTxt').textContent = 'Démo : morceaux inventés, vrai moteur';
+    $('#demoBtn').textContent = 'Arrêter';
+  } else if (suite) {
+    $('#demoTxt').textContent = 'Ouvre ton logiciel de mix : Liaison passe à tes morceaux';
+    $('#demoBtn').textContent = 'Revoir';
+  }
+  if (avant && !enDemo) {
+    if (view !== 'sug') backToSug();
+    $('#serie').hidden = true;
+    /* la pente essayee en demo n'a pas ete enregistree */
+    window.liaison.getConfig().then(c => { cfg.arc = c.config.arc;
+      document.querySelectorAll('[data-arc]').forEach(o => o.setAttribute('aria-pressed', o.dataset.arc === cfg.arc ? 'true' : 'false')); }).catch(() => {});
+  }
+  fitHeight();
+}
+async function lancerDemo() {
+  const r = await window.liaison.demoDemarrer();
+  if (r && !r.ok && r.raison) toast(r.raison);
+}
+$('#demoBtn').onclick = () => enDemo ? window.liaison.demoArreter() : lancerDemo();
+$('#list').addEventListener('click', e => { if (e.target.closest('[data-demo]')) lancerDemo(); });
+window.liaison.on('demo', renderDemo);
 
 window.liaison.on('toast', t => toast(t.texte, t.rouge));
 window.liaison.on('now', renderNow);
@@ -2879,7 +2935,7 @@ window.liaison.on('library', async l => {
   if (view === 'sug' && !lastSug.length) $('#list').innerHTML = etatVide();
 });
 window.liaison.on('license', st => { licState(st); fitHeight(); });
-window.liaison.on('app', a => { $('#st').textContent = a.open ? '● ' + a.label : '○ ' + a.label + ' fermé'; });
+window.liaison.on('app', a => { if (a.open) $('#demoBar').classList.remove('on'); $('#st').textContent = a.open ? '● ' + a.label : '○ ' + a.label + ' fermé'; });
 window.liaison.on('raw', r => { if (!r.matched) $('#st').textContent = r.text; });
 $('#licBuy').onclick = () => window.liaison.openLicence('plans');
 
@@ -2887,6 +2943,7 @@ $('#licBuy').onclick = () => window.liaison.openLicence('plans');
   const c = await window.liaison.getConfig();
   if (c.version) $('#ver').textContent = 'v' + c.version;
   cfg = c.config;
+  if (c.demo) renderDemo({ actif: true });
   appliquerTheme(cfg.theme);
   /* La hauteur choisie la derniere fois, posee avant tout rendu :
      sinon le widget s'ouvre en grand puis se retracte, et ce

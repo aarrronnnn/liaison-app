@@ -6,6 +6,9 @@ const on = (ch, fn) => ipcRenderer.on(ch, (e, payload) => fn(payload));
 
 contextBridge.exposeInMainWorld('liaison', {
   getConfig: () => invoke('config:get'),
+  demoDemarrer: () => invoke('demo:demarrer'),
+  demoArreter: () => invoke('demo:arreter'),
+  mesureChoisir: oui => invoke('mesure:choisir', oui),
   pack: (country, event) => invoke('locales:pack', country, event),
   setConfig: patch => invoke('config:set', patch),
   pickLibrary: mode => invoke('library:pick', mode),

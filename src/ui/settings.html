@@ -1988,6 +1988,12 @@ button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not
             Envoyé au démarrage suivant, <b>jamais pendant que tu mixes</b>.</span></div>
         <input type="checkbox" class="interr" id="optPannes">
       </div>
+      <div class="bascule">
+        <div class="bq"><label for="optCompte">Compter mon installation, sans identifiant</label>
+          <span class="bd">Une fois chacune : l'installation, la démo, la bibliothèque lue, le premier morceau
+            détecté, les deux premières soirées, un retour après sept jours. Jamais un titre, jamais ta clé, <b>jamais pendant que tu mixes</b>.</span></div>
+        <input type="checkbox" class="interr" id="optCompte">
+      </div>
     </div>
   </div>
 </div>
@@ -4088,6 +4094,7 @@ $('#optLangue').onchange = () => window.liaison.setConfig({ langue: $('#optLangu
     };
   });
 })();
+$('#optCompte').onchange = e => window.liaison.mesureChoisir(e.target.checked);
 ['optWidget','optLogin','optAnnounce','optPannes'].forEach(id => {
   $('#' + id).onchange = () => window.liaison.setConfig({
     autoWidget: $('#optWidget').checked,
@@ -5299,6 +5306,7 @@ window.liaison.on('app', () => renderApps());
   $('#optLogin').checked = C.config.launchAtLogin !== false;
   $('#optAnnounce').checked = !!C.config.prolinkAnnounce;
   $('#optPannes').checked = C.config.rapportPannes === 'oui';
+  $('#optCompte').checked = C.config.mesure === 'oui';
   renderSources(); renderApps();
   essayer(() => window.liaison.nowPlaying()).then(p => { if (p && !MIX.now) { MIX.now = p; mixRendre(); } });
   await setsRecharger();

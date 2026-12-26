@@ -537,7 +537,7 @@
  ", 32 temps": ", 32 beats",
  "Il lit ta bibliothèque tout seul, sans rien importer": "It reads your library on its own, nothing to import",
  ", sans abonnement : tout est rouvert pendant 48 heures. Si tu n'as joué aucune soirée pendant l'essai, Liaison te rend sept jours, une fois.": ", no subscription: everything reopens for 48 hours. If you played no night during the trial, Liaison gives you seven days back, once.",
- "Liaison n'est pas signée par un certificat Apple payant : c'est le message standard pour toute application distribuée hors de l'App Store, et il ne dit rien sur ce que fait le logiciel. L'analyse est entièrement locale : rien ne quitte ta machine.": "Liaison isn't signed with a paid Apple certificate: this is the standard message for any app distributed outside the App Store, and it says nothing about what the software does. Analysis is entirely local: nothing leaves your machine.",
+ "Liaison n'est pas signée par un certificat Apple payant : c'est le message standard pour toute application distribuée hors de l'App Store, et il ne dit rien sur ce que fait le logiciel. L'analyse est entièrement locale : ta musique ne quitte pas ta machine.": "Liaison isn't signed with a paid Apple certificate: this is the standard message for any app distributed outside the App Store, and it says nothing about what the software does. The analysis runs entirely on your computer: your music never leaves it.",
  "Essai : {0} jour{1} restants": "Trial: {0} day{1} left",
  "À toi de jouer": "Mix it now",
  "tu peux mixer": "keep mixing",
@@ -651,7 +651,7 @@
  "Liaison lit ton deck en direct et ne retient que les titres qui s'enchaînent vraiment. Tu as": "Liaison reads your deck live and only keeps tracks that actually mix well together. You have",
  "Liaison mesure ce morceau": "Liaison is measuring this track",
  "Liaison mesure {0}": "Liaison measures {0}",
- "Liaison n'a pas de certificat d'editeur payant : SmartScreen affiche cet ecran pour toute application encore peu telechargee, et il ne dit rien sur ce que fait le logiciel. Rien ne quitte ta machine — l'analyse est entierement locale.": "Liaison doesn't have a paid publisher certificate: SmartScreen shows this screen for any app that's still not widely downloaded, and it says nothing about what the software actually does. Nothing leaves your machine — the analysis is entirely local.",
+ "Liaison n'a pas de certificat d'editeur payant : SmartScreen affiche cet ecran pour toute application encore peu telechargee, et il ne dit rien sur ce que fait le logiciel. Ta musique ne quitte pas ta machine : l'analyse est entierement locale.": "Liaison doesn't have a paid publisher certificate: SmartScreen shows this screen for any app that's still not widely downloaded, and it says nothing about what the software actually does. The analysis runs entirely on your computer: your music never leaves it.",
  "Liaison n'a pas pu lire ce fichier": "Liaison couldn't read this file",
  "Liaison n'a pas reussi a les decoder : fichier tronque, format exotique, ou protection.": "Liaison couldn't decode them: a truncated file, an unusual format, or protection.",
  "Liaison n'a trouve aucune base a lire.": "Liaison couldn't find a database to read.",
@@ -2072,7 +2072,20 @@
  "Si ton dossier utilisateur est dans OneDrive, mets OneDrive en pause pendant la soirée": "If your user folder is in OneDrive, pause OneDrive for the night",
  "Relance Liaison après avoir libéré de la place": "Restart Liaison once you've freed up some space",
  "Les suggestions continuent : seul ce qui doit être enregistré est perdu.": "Suggestions keep working: only what needs saving is lost.",
- "Format": "Format"
+ "Format": "Format",
+ "Démo : morceaux inventés, vrai moteur": "Demo: made-up tracks, real engine",
+ "Démo": "Demo",
+ "Arrêter": "Stop",
+ "Revoir": "Replay",
+ "Lancer": "Play",
+ "Voir la démo": "See the demo",
+ "Ouvre ton logiciel de mix : Liaison passe à tes morceaux": "Open your DJ software: Liaison moves on to your own tracks",
+ "Ton logiciel de mix est ouvert : Liaison travaille déjà pour de vrai.": "Your DJ software is open: Liaison is already working for real.",
+ "Le widget est déjà à l'écran, sur une soirée d'exemple.": "The widget is already on screen, running a sample night.",
+ "Compter mon installation, sans identifiant.": "Count my installation, with no identifier.",
+ "Compter mon installation, sans identifiant": "Count my installation, with no identifier",
+ "Sept étapes au plus, une fois chacune, de l'installation à tes premières soirées. Jamais un titre, jamais pendant que tu mixes. Le détail est dans les réglages.": "Seven steps at most, once each, from the installation to your first nights. Never a title, never while you're mixing. Details are in the settings.",
+ "Une fois chacune : l'installation, la démo, la bibliothèque lue, le premier morceau détecté, les deux premières soirées, un retour après sept jours. Jamais un titre, jamais ta clé,": "Once each: the installation, the demo, the library read, the first track detected, the first two nights, a return after seven days. Never a title, never your key,"
 };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN; else r.LIAISON_EN = EN;
 })(typeof window !== 'undefined' ? window : this);
