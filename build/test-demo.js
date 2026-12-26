@@ -158,7 +158,7 @@ async function fenetres() {
     const g = await p.evaluate(async x => {
       const px = (q, e) => parseFloat(getComputedStyle(typeof q === 'string' ? document.querySelector(q) : q).fontSize);
       poserDensite('loin', false);
-      const mesure = () => ({ rebours: document.querySelector('#refD i') ? px('#refD i') : 0, titre: px('#list .best .n'),
+      const mesure = () => ({ rebours: document.querySelector('#refD').offsetHeight ? px('#refD i') : 0, titre: px('#list .best .n'), chiffres: [...document.querySelectorAll('#list .best .gros b')].map(b => Math.round(px(b)) + ':' + b.firstChild.textContent),
         rangs: [...document.querySelectorAll('#list .row')].filter(r => r.offsetHeight).length, large: document.documentElement.scrollWidth, qui: [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > 344.5 && e.offsetHeight).map(e => e.tagName + '.' + e.className + '#' + e.id).slice(0, 4),
         coupe: [...document.querySelectorAll('#list .row .n')].filter(n => n.offsetHeight && n.scrollHeight > n.clientHeight + 6).length,
         rail: document.querySelector('#rail').offsetHeight, copier: document.querySelector('#list .go').offsetHeight, plan: document.querySelector('.best .plan').offsetHeight,
@@ -168,14 +168,16 @@ async function fenetres() {
       renderSug(long); await new Promise(r => setTimeout(r, 700)); const longs = mesure();
       longs.h = [...document.querySelectorAll('#list .row .n')].map(n => [n.scrollHeight, n.clientHeight]);
       if (window.__pause) await window.__pause();
-      renderSug(x.s); renderNow(Object.assign({}, x.n, { id: 5, ecoule: null })); const sans = mesure();
+      renderSug(x.s); renderNow(Object.assign({}, x.n, { id: 5, ecoule: null })); poserInstants(false); renderNow(Object.assign({}, x.n, { id: 6 })); const sans = mesure();
+      const cab = () => ['#refD', '.best .plan', '.strip .mk'].map(q => { const e = document.querySelector(q); return e ? e.getClientRects().length : -1; });
+      poserDensite('cabine', false); const muet = cab(); poserInstants(true); const parle = cab(); poserDensite('loin', false);
       renderNow(x.n);
       await new Promise(r => setTimeout(r, 150));
-      return { avec, longs, sans, nom: document.querySelector('#btnDens').title };
+      return { avec, longs, sans, muet, parle, nom: document.querySelector('#btnDens').title };
     }, { n: d.now(0), s: d.suggestions(4) });
-    verifier(L + ' : de loin, le compte a rebours et le titre sont enormes', g.avec.rebours >= 110 && g.avec.titre >= 40 && g.avec.rangs === 2 && !g.avec.rail && g.avec.copier > 0 && g.avec.sos > 0, JSON.stringify(g.avec));
+    verifier(L + ' : de loin, le titre domine et le compte a rebours reste petit', g.avec.rebours > 0 && g.avec.rebours <= 16 && g.avec.titre >= 60 && g.avec.chiffres.length === 3 && g.avec.rangs === 2 && !g.avec.rail && g.avec.copier > 0 && g.avec.sos > 0, JSON.stringify(g.avec));
     verifier(L + ' : rien ne deborde, meme un titre interminable', g.avec.large <= 344 && g.longs.large <= 344 && !g.longs.coupe && g.longs.bas <= 760, JSON.stringify(g.longs));
-    verifier(L + ' : sans compte a rebours, l\'heure de lancement prend sa place', g.sans.rebours === 0 && g.sans.plan > 30 && g.avec.plan === 0, JSON.stringify(g.sans));
+    verifier(L + ' : le reglage retire les instants partout, et les rend', g.sans.rebours === 0 && g.avec.plan === 0 && g.muet.every(x => x === 0) && g.parle.every(x => x > 0), JSON.stringify([g.muet, g.parle]));
     if (L !== 'fr') verifier(L + ' : son nom est traduit', !/De loin|Barre|cliquer/.test(g.nom), g.nom);
     if (process.env.CAPTURES) { await p.waitForTimeout(500); await p.screenshot({ path: process.env.CAPTURES + '/loin-' + L + '.png' });
       if (L === 'fr') { await p.evaluate(() => appliquerTheme('jour')); await p.waitForTimeout(200); await p.screenshot({ path: process.env.CAPTURES + '/loin-jour.png' }); await p.evaluate(() => { debutLocal -= 13500; battre(); appliquerTheme('nuit'); }); await p.waitForTimeout(200); await p.screenshot({ path: process.env.CAPTURES + '/loin-top.png' }); } }

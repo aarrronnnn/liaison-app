@@ -267,9 +267,9 @@ jobs:
             dist/*.exe
           name: Liaison ${{ github.ref_name }}
           body: |
-            - Nouvelle hauteur « De loin » : le compte à rebours et le titre suivant en très grand, lisibles depuis l'autre bout de la table. Le bouton de hauteur du widget y mène, et en revient.
-            - En SOS aussi, le titre qui sauve s'affiche en grand.
-            - Une démo au premier lancement : le widget joue une soirée d'exemple, sans bibliothèque ni platines.
+            - « De loin » montre d'abord quoi passer : le titre suivant en géant, avec sa tonalité, son BPM et son énergie.
+            - Le compte à rebours devient un petit rappel, à toutes les hauteurs.
+            - Nouveau réglage « Montrer quand lancer le morceau suivant » : décoché, le widget ne montre que les titres.
 
             **macOS** : première ouverture dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ». Une seule fois.
             **Windows** : « Informations complémentaires », puis « Exécuter quand même ».

@@ -456,6 +456,8 @@
  "HORS FENÊTRE": "OUT OF RANGE",
  "Hauteur : {0} — cliquer pour {1}": "Height: {0} — click for {1}",
  "Hauteur du widget : barre / cabine / grand / de loin": "Widget height: bar / booth / large / from afar",
+ "Montrer quand lancer le morceau suivant": "Show when to start the next track",
+ "Le compte à rebours et les points de mix. Sans eux, le widget ne montre que les titres.": "The countdown and the mix points. Without them, the widget only shows the tracks.",
  "De loin": "From afar",
  "Heure": "Time",
  "History": "History",

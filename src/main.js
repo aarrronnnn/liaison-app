@@ -115,7 +115,10 @@ const DEFAULTS = {
   /* La hauteur du widget, au choix du DJ : barre / cabine / grand.
      C'est un reglage de meuble, pas un filtre — celui qui mixe en
      plein ecran doit retrouver sa reglette le lendemain soir. */
-  densite: 'cabine'
+  densite: 'cabine',
+  /* Montrer quand lancer : compte a rebours et points de mix. Un DJ
+     qui l'entend n'en a pas besoin, et peut les retirer (1.9.0). */
+  instants: true
 };
 
 let config = Object.assign({}, DEFAULTS);
@@ -2541,7 +2544,7 @@ ipcMain.handle('config:get', () => ({ config: config, version: app.getVersion(),
    et desormais chaque changement de hauteur — relancait un calcul
    complet de suggestions sur toute la bibliotheque. Sur 22 000
    titres, ca se sent au doigt. */
-const DECOR = ['theme', 'densite', 'opacity', 'langue', 'djNom', 'carteFormat', 'carteNom', 'carteTitres'];
+const DECOR = ['theme', 'densite', 'instants', 'opacity', 'langue', 'djNom', 'carteFormat', 'carteNom', 'carteTitres'];
 
 ipcMain.handle('config:set', (e, patch) => {
   const p = patch || {};
@@ -2556,6 +2559,7 @@ ipcMain.handle('config:set', (e, patch) => {
   /* SOIREE 1.8 : le contexte regle a la main suit la fiche armee. */
   if ('pack' in p || 'sessionName' in p) ecrireFiche({ contexte: true });
   if (p.source) now.start(config.source, config.sourceOpts);
+  if ('instants' in p) versWidget('instants', config.instants);
   if ('langue' in p && langue() !== avantLangue) setTimeout(changerLangue, 50);
   const clefs = Object.keys(p);
   if (!clefs.length || !clefs.every(k => DECOR.includes(k)))

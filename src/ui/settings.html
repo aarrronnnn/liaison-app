@@ -1968,6 +1968,11 @@ button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not
         <input type="checkbox" class="interr" id="optWidget">
       </div>
       <div class="bascule">
+        <div class="bq"><label for="optInstants">Montrer quand lancer le morceau suivant</label>
+          <span class="bd">Le compte à rebours et les points de mix. Sans eux, le widget ne montre que les titres.</span></div>
+        <input type="checkbox" class="interr" id="optInstants">
+      </div>
+      <div class="bascule">
         <div class="bq"><label for="optLogin">Lancer Liaison au démarrage de la machine</label>
           <span class="bd">Il démarre en arrière-plan, sans ouvrir de fenêtre.</span></div>
         <input type="checkbox" class="interr" id="optLogin">
@@ -4094,6 +4099,7 @@ $('#optLangue').onchange = () => window.liaison.setConfig({ langue: $('#optLangu
     };
   });
 })();
+$('#optInstants').onchange = e => window.liaison.setConfig({ instants: e.target.checked });
 $('#optCompte').onchange = e => window.liaison.mesureChoisir(e.target.checked);
 ['optWidget','optLogin','optAnnounce','optPannes'].forEach(id => {
   $('#' + id).onchange = () => window.liaison.setConfig({
@@ -5306,6 +5312,7 @@ window.liaison.on('app', () => renderApps());
   $('#optLogin').checked = C.config.launchAtLogin !== false;
   $('#optAnnounce').checked = !!C.config.prolinkAnnounce;
   $('#optPannes').checked = C.config.rapportPannes === 'oui';
+  $('#optInstants').checked = C.config.instants !== false;
   $('#optCompte').checked = C.config.mesure === 'oui';
   renderSources(); renderApps();
   essayer(() => window.liaison.nowPlaying()).then(p => { if (p && !MIX.now) { MIX.now = p; mixRendre(); } });

@@ -429,6 +429,8 @@
  "HORS FENÊTRE": "FUERA DE TEMPO",
  "Hauteur : {0} — cliquer pour {1}": "Altura: {0}, clic para {1}",
  "Hauteur du widget : barre / cabine / grand / de loin": "Altura del widget: barra / cabina / grande / de lejos",
+ "Montrer quand lancer le morceau suivant": "Mostrar cuándo lanzar el tema siguiente",
+ "Le compte à rebours et les points de mix. Sans eux, le widget ne montre que les titres.": "La cuenta atrás y los puntos de mezcla. Sin ellos, el widget solo muestra los temas.",
  "De loin": "De lejos",
  "Heure": "Hora",
  "Hors ligne — licence en cache conservee.": "Sin conexión: licencia en caché conservada.",

@@ -983,7 +983,7 @@ prix tout en facturant le nouveau.
 
 - **Compte a rebours** : `payloadNow().ecoule` (secondes depuis la detection) + `plan.start` = « Lance dans 0:42 ». C'est une ESTIMATION ; un clic sur le ruban recale la position. Rien ne s'affiche sans structure ni plan. Essais : `test-widget` 12 a 12ter.
 - **Points de mix** hors de la colonne du texte : entiers sur la premiere proposition, instant de lancement seul sur les suivantes (cran cabine).
-- **Quatre hauteurs, dont `loin` (1.8.0)** : rien que du CSS sous `body[data-densite="loin"]`, a la fin de la feuille de `widget.html`. Elle garde le compte a rebours, deux titres, SOS et le bouton Copier. Elle ne masque que les lignes `.tempo` : les demandes d'invites (`.req`) restent toutes la. Si `#refD` est vide, l'heure de lancement du premier plan prend sa place.
+- **Quatre hauteurs, dont `loin` (1.8.0)** : rien que du CSS sous `body[data-densite="loin"]`, a la fin de la feuille de `widget.html`. Elle garde deux titres avec tonalite, tempo et energie en grand (`.gros`), un petit compte a rebours, SOS et le bouton Copier. Elle ne masque que les lignes `.tempo` : les demandes d'invites (`.req`) restent toutes la. Depuis la 1.9.0 le titre domine, pas le compte a rebours. `config.instants` a `false` (reglage « Montrer quand lancer ») pose `body[data-instants="non"]` : compte a rebours, points de mix et reperes du ruban s'effacent a toutes les hauteurs.
 - **Une animation de hauteur par fenetre** (`tweens`, WeakMap) : partagee, elle laissait la fenetre d'accueil trop courte au premier lancement.
 - **Identifiant de soiree unique** meme dans la meme milliseconde (`session.js`, `test-bilan-soiree`).
 - L'essai se tait pendant qu'un morceau tourne tant qu'il reste plus de deux jours.
