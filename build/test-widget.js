@@ -120,7 +120,7 @@ const SOS = [
        ci-dessous : une fonction qui rend null ne ment pas, elle
        dit juste « rien a afficher ».
        ------------------------------------------------------------ */
-    const SURFACE = ('analysisState autoImport bilan bulleBasculer bulleGet bulleRecentrer ' +
+    const SURFACE = ('cote coteBasculer analysisState autoImport bilan bulleBasculer bulleGet bulleRecentrer ' +
       'clientClear clientGet clientImport clientRemove clientShopping closeLicence copy ' +
       'copySet crates dragPossible dragTrack exportSet filterGenres filters getConfig goutEtat goutOublier ' +
       'healthReveal healthScan hideWidget iconDataUrl landingClear landingGet landingPlan ' +

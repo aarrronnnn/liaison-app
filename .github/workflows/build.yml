@@ -267,9 +267,9 @@ jobs:
             dist/*.exe
           name: Liaison ${{ github.ref_name }}
           body: |
-            - « De loin » montre d'abord quoi passer : le titre suivant en géant, avec sa tonalité, son BPM et son énergie.
-            - Le compte à rebours devient un petit rappel, à toutes les hauteurs.
-            - Nouveau réglage « Montrer quand lancer le morceau suivant » : décoché, le widget ne montre que les titres.
+            - Mettre un titre de côté : le signet le garde pour plus tard, et il s'allume quand il se cale sur ce qui tourne.
+            - Mes valeurs sûres : choisis ta playlist de secours dans les réglages, SOS y pioche d'abord.
+            - « De loin » affiche aussi les titres de côté qui se calent maintenant.
 
             **macOS** : première ouverture dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ». Une seule fois.
             **Windows** : « Informations complémentaires », puis « Exécuter quand même ».

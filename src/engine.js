@@ -1573,6 +1573,11 @@ function rescue(cur, library, opt) {
   const banned = ensemble(opt.banned);
   const structures = (opt.structures && typeof opt.structures.get === 'function') ? opt.structures : new Map();
   const wanted = ensemble(opt.wanted);
+  /* Les valeurs sures du DJ (1.10.0) : la liste qu'il s'est faite pour
+     les moments difficiles. Il l'a eprouvee devant du monde, nous non :
+     elle passe devant nos calculs, et seuls le tempo et le fichier
+     manquant peuvent l'ecarter. */
+  const sures = ensemble(opt.sures);
   const limit = borneLimite(opt.limit, 3);
   if (!cur || typeof cur !== 'object') return [];
   library = bibliothequeSaine(library);
@@ -1616,7 +1621,8 @@ function rescue(cur, library, opt) {
        mal : la fenetre y est plus stricte qu'ailleurs, pas plus
        large. Au-dela de trois pour cent, on ne rattrape pas une
        piste qui se vide, on l'acheve. */
-    if (!sansTempo && tp.pct > 3) continue;      /* injouable maintenant : on passe */
+    const sure = sures.has(t.id);
+    if (!sansTempo && tp.pct > (sure ? 6 : 3)) continue;      /* injouable maintenant : on passe */
     /* Apres la fenetre : l'identite ne se calcule que pour ce qui reste. */
     const ch = chansonDe(t);
     if (ch && (ch === chCur || chInterdites.has(ch))) continue;
@@ -1630,7 +1636,7 @@ function rescue(cur, library, opt) {
        candidat qui casse le plancher est donc ecarte, pas penalise.
        ------------------------------------------------------------ */
     const pl = plancher.continuite(cur, t, 'up');
-    if (pl < 30) continue;
+    if (pl < 30 && !sure) continue;
 
     const h = harmScore(cur.key, t.key);
 
@@ -1679,8 +1685,8 @@ function rescue(cur, library, opt) {
        un 3 sur 10, c'est exactement le sauvetage.
        ------------------------------------------------------------ */
     const releve = pl >= 88;                                  /* egal ou plus fort */
-    if (mesuree && e < 5.4 && !releve) continue;
-    if (!mesuree && pop < 30) continue;
+    if (mesuree && e < 5.4 && !releve && !sure) continue;
+    if (!mesuree && pop < 30 && !sure) continue;
     /* pas encore analyse : c'est la notoriete qui tient lieu d'impact */
 
     /* reconnaissance immediate : notoriete d'abord, ADN de la salle ensuite */
@@ -1705,8 +1711,9 @@ function rescue(cur, library, opt) {
       track: t, total: Math.max(4, Math.min(99, total)),
       bulle: nb ? nb.note : null, dansBulle: nb ? nb.dedans : true,
       tempo: tp, h: h, fam: Math.round(fam), energy: e, plancher: pl,
-      introBars: introBars, client: wanted.has(t.id),
+      introBars: introBars, client: wanted.has(t.id), sure: sure,
       why: wanted.has(t.id) ? 'Demandé par le client'
+        : sure ? 'Dans tes valeurs sûres'
         : (introBars != null && introBars <= 4
             ? 'Entre en ' + introBars + ' mesures'
             : (pop >= 70 ? 'La salle la connaît'
@@ -1714,7 +1721,7 @@ function rescue(cur, library, opt) {
       transition: transitionOf(cur, t, tp, h)
     });
   }
-  const classes = out.sort((a, b) => b.total - a.total);
+  const classes = out.sort((a, b) => (b.sure ? 1 : 0) - (a.sure ? 1 : 0) || b.total - a.total);
   if (B) {
     /* Meme regle que dans suggest() : ce qui est dans la bulle passe
        devant, le reste complete. Un sauvetage qui rendrait trois

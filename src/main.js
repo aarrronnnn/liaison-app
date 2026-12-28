@@ -34,6 +34,7 @@ const charts = require('./charts');
 const landing = require('./landing');
 const acquire = require('./acquire');
 const ecrire = require('./ecrire');
+const decote = require('./decote');
 const maj = require('./maj');
 const moments = require('./moments');
 const debriefmod = require('./debrief');
@@ -118,7 +119,9 @@ const DEFAULTS = {
   densite: 'cabine',
   /* Montrer quand lancer : compte a rebours et points de mix. Un DJ
      qui l'entend n'en a pas besoin, et peut les retirer (1.9.0). */
-  instants: true
+  instants: true,
+  /* La liste ou SOS pioche d'abord (1.10.0) : un id de crate, ou vide. */
+  fSures: ''
 };
 
 let config = Object.assign({}, DEFAULTS);
@@ -558,6 +561,8 @@ const CANAUX_DEMO = new Set(['now', 'suggestions', 'pris', 'bulle']);
 const send = (ch, payload) => {
   if (demo && CANAUX_DEMO.has(ch)) return;
   for (const w of [widget, settings]) if (w && !w.isDestroyed()) w.webContents.send(ch, payload);
+  /* le morceau a change : les titres de cote se calent, ou plus */
+  if (ch === 'suggestions') direCote();
 };
 
 /* ---------------- fenetres ---------------- */
@@ -2544,7 +2549,7 @@ ipcMain.handle('config:get', () => ({ config: config, version: app.getVersion(),
    et desormais chaque changement de hauteur — relancait un calcul
    complet de suggestions sur toute la bibliotheque. Sur 22 000
    titres, ca se sent au doigt. */
-const DECOR = ['theme', 'densite', 'instants', 'opacity', 'langue', 'djNom', 'carteFormat', 'carteNom', 'carteTitres'];
+const DECOR = ['theme', 'densite', 'instants', 'fSures', 'opacity', 'langue', 'djNom', 'carteFormat', 'carteNom', 'carteTitres'];
 
 ipcMain.handle('config:set', (e, patch) => {
   const p = patch || {};
@@ -2727,6 +2732,49 @@ ipcMain.handle('dossiers:retirer', async (e, p) => {
 ipcMain.handle('source:pickFile', async () => {
   const r = await dialog.showOpenDialog({ title: 'Fichier now-playing', properties: ['openFile'] });
   return r.canceled ? null : r.filePaths[0];
+});
+
+/* ---------------- de cote ----------------
+   La liste vit dans decote.js ; ici on la relie a la bibliotheque, au
+   moteur et au disque. */
+const COTE = () => path.join(DIR(), 'decote.json');
+let cote = null;
+function laCote() { if (!cote) cote = decote.nettoyer((ecrire.lireJSON(COTE(), null) || {}).liste); return cote; }
+function poserCote(l) { cote = l; ecrire.ecrireJSON(COTE(), { liste: l }); }
+function etatCote() {
+  if (demo) return demo.cote();
+  if (!laCote().length) return [];
+  const parCle = new Map(), veut = new Set(cote.map(x => x.cle));
+  for (const t of library) { const k = decote.cleDe(t); if (veut.has(k)) parCle.set(k, t); }
+  const joues = joueCeSoir();
+  const reste = decote.sansJoues(cote, k => { const t = parCle.get(k); return (t && joues.get(t.id)) || 0; });
+  if (reste.length !== cote.length) poserCote(reste);
+  const pistes = reste.map(x => parCle.get(x.cle)).filter(Boolean);
+  /* Le moteur note ces titres-la comme les autres : celui qui se cale
+     maintenant s'allume. Un titre en cours n'a pas a se conseiller. */
+  const notes = new Map();
+  if (current && pistes.length) {
+    try {
+      for (const r of engine.suggest(current, pistes.filter(t => t.id !== current.id), { dna: currentDNA(), arc: 'hold', limit: decote.MAX, structures: structures }))
+        notes.set(r.track.id, r);
+    } catch (e) { noterPanne('titres de cote', e); }
+  }
+  return pistes.map(t => {
+    const r = notes.get(t.id);
+    return { id: t.id, title: t.title, artist: t.artist, key: t.key, bpm: t.bpm, total: r ? r.total : 0,
+             cale: !!(r && !r.horsFenetre && r.total >= 60) };
+  }).sort((a, b) => (b.cale ? 1 : 0) - (a.cale ? 1 : 0) || b.total - a.total);
+}
+function direCote() { versWidget('cote', etatCote()); }
+ipcMain.handle('cote:get', () => etatCote());
+ipcMain.handle('cote:basculer', (e, id) => {
+  if (demo) { const r = demo.basculerCote(id); direCote(); return r; }
+  const t = library.find(x => x.id === id);
+  if (!t) return { ok: false };
+  const r = decote.basculer(laCote(), t);
+  if (!r.pleine) poserCote(r.liste);
+  direCote();
+  return { ok: !r.pleine, dedans: r.dedans, pleine: r.pleine, max: decote.MAX };
 });
 
 ipcMain.handle('suggest', () => computeSuggestions(config.suggestCount));
@@ -3090,7 +3138,9 @@ ipcMain.handle('rescue', () => {
     noExplicit: !!config.fNoExplicit,
     bpmMin: config.fBpmMin || 0, bpmMax: config.fBpmMax || 0
   }).tracks;
+  const sures = config.fSures ? crateList.find(x => x.id === config.fSures) : null;
   return engine.rescue(current, secours, {
+    sures: sures ? sures.ids : null,
     dna: currentDNA(),
     banned: bannedSet(), wanted: clientSet.wanted,
     structures: structures,
@@ -3104,7 +3154,7 @@ ipcMain.handle('rescue', () => {
     return {
       id: r.track.id, title: r.track.title, artist: r.track.artist,
       key: r.track.key, bpm: r.track.bpm, energy: r.track.energy, path: r.track.path,
-      total: r.total, why: r.why, introBars: r.introBars, client: !!r.client,
+      total: r.total, why: r.why, introBars: r.introBars, client: !!r.client, sure: !!r.sure,
       transition: r.transition.n,
       bpmSource: r.track.bpmSource || null,
       keySource: r.track.keySource || null,

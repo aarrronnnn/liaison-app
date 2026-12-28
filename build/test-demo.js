@@ -153,6 +153,18 @@ async function fenetres() {
     verifier(L + ' : les filtres de la vraie bibliotheque se retirent', r.rail === 0);
     if (L !== 'fr') verifier(L + ' : rien en francais dans la demo', !FR.test([r.bouton, r.dit, r.go].join(' ')), [r.bouton, r.dit, r.go].join(' | '));
     if (process.env.CAPTURES) await p.screenshot({ path: process.env.CAPTURES + '/demo-' + L + '.png' });
+    /* 1.10.0 : mettre de cote */
+    const c = await p.evaluate(async x => {
+      renderCote([{ id: 3, title: 'Brasier 7', key: '9B', cale: true, total: 78 }, { id: 4, title: 'Fin Lent', key: '5A', cale: false, total: 0 }]);
+      await new Promise(r => setTimeout(r, 120));
+      const b = document.querySelector('#cote'), o = { vus: b.querySelectorAll('.ct').length, cale: b.querySelectorAll('.ct.cale').length, large: document.documentElement.scrollWidth,
+        signets: document.querySelectorAll('#list .mc').length, rangs: document.querySelectorAll('#list .row.tempo').length, txt: b.querySelector(':scope>span').textContent };
+      return o;
+    });
+    verifier(L + ' : la liste de cote s\'affiche, et montre ce qui se cale', c.vus === 2 && c.cale === 1 && c.large <= 420 && c.signets === c.rangs, JSON.stringify(c));
+    if (L !== 'fr') verifier(L + ' : et elle est traduite', c.txt !== 'De côté', c.txt);
+    if (process.env.CAPTURES) await p.screenshot({ path: process.env.CAPTURES + '/cote-' + L + '.png' });
+    await p.evaluate(() => renderCote([]));
     /* 1.8.0 : la hauteur « de loin », avec le titre le plus long du monde */
     if (process.env.CAPTURES && L === 'fr') await p.exposeFunction('__pause', () => p.screenshot({ path: process.env.CAPTURES + '/loin-long.png' }).then(() => 1));
     const g = await p.evaluate(async x => {

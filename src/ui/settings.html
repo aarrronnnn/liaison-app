@@ -1960,6 +1960,11 @@ button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not
       <option value="es">Español</option>
     </select>
 
+    <!-- La liste de secours du DJ : celle ou SOS pioche en premier. -->
+    <label for="optSures">Mes valeurs sûres</label>
+    <select id="optSures" style="max-width:360px"><option value="">Aucune liste choisie</option></select>
+    <p class="note" style="margin-top:7px">La playlist que tu gardes pour les moments difficiles. Quand la piste se vide, SOS propose d'abord ces titres.</p>
+
     <label>Comportement</label>
     <div class="bascules">
       <div class="bascule">
@@ -4085,6 +4090,12 @@ setInterval(() => { if (!document.hidden) renderApps(); }, 5000);
 $('#source').onchange = () => { renderSrcOpts(); window.liaison.setConfig({ source: $('#source').value }); MIX.statut = null; mixRendre(); };
 $('#drop').oninput = () => $('#dropv').textContent = $('#drop').value + ' %';
 
+async function remplirSures(choisie) {
+  const s = $('#optSures'), l = (await window.liaison.crates()) || [];
+  while (s.options.length > 1) s.remove(1);
+  for (const c of l) { const o = new Option(c.name + ' (' + c.n + ')', c.id); o.dataset.brut = ''; s.add(o); }
+  s.value = l.some(c => c.id === choisie) ? choisie : '';
+}
 $('#optLangue').onchange = () => window.liaison.setConfig({ langue: $('#optLangue').value });
 /* La bascule du haut : elle montre la langue EFFECTIVE (celle du
    systeme en automatique) et fixe un choix explicite quand on la
@@ -4099,6 +4110,7 @@ $('#optLangue').onchange = () => window.liaison.setConfig({ langue: $('#optLangu
     };
   });
 })();
+$('#optSures').onchange = e => window.liaison.setConfig({ fSures: e.target.value });
 $('#optInstants').onchange = e => window.liaison.setConfig({ instants: e.target.checked });
 $('#optCompte').onchange = e => window.liaison.mesureChoisir(e.target.checked);
 ['optWidget','optLogin','optAnnounce','optPannes'].forEach(id => {
@@ -5312,6 +5324,7 @@ window.liaison.on('app', () => renderApps());
   $('#optLogin').checked = C.config.launchAtLogin !== false;
   $('#optAnnounce').checked = !!C.config.prolinkAnnounce;
   $('#optPannes').checked = C.config.rapportPannes === 'oui';
+  remplirSures(C.config.fSures);
   $('#optInstants').checked = C.config.instants !== false;
   $('#optCompte').checked = C.config.mesure === 'oui';
   renderSources(); renderApps();

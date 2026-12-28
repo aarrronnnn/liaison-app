@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('liaison', {
   dossiersAjouter: () => invoke('dossiers:ajouter'),
   dossiersRetirer: p => invoke('dossiers:retirer', p),
   suggest: () => invoke('suggest'),
+  cote: () => invoke('cote:get'),
+  coteBasculer: id => invoke('cote:basculer', id),
   rescue: () => invoke('rescue'),
   /* la bulle : rester dans le meme style */
   bulleGet: () => invoke('bulle:get'),

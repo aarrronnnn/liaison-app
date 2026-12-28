@@ -93,6 +93,7 @@ function faux(arg) {
       countries: [{ id: 'fr', flag: '🇫🇷', label: 'France' }],
       events: [{ id: 'club', label: 'Club' }]
     }),
+    crates: async () => [{ id: 'c1', name: 'Mariage', n: 312, source: 'rekordbox' }],
     setConfig: rien, pack: async () => ({ moments: [], dna: {}, avoid: [], tips: '' }),
     librarySources: liste, runningApps: liste, scanInfo: async () => null,
     licenseStatus: async () => st, licenseActivate: async () => ({ ok: true, status: st }),

@@ -1281,6 +1281,30 @@ body[data-densite="cabine"] .list{max-height:252px}
    energie), et le compte a rebours reste une petite ligne.
    ============================================================ */
 .gros{display:none}
+/* Les deux gestes, cote a cote */
+.gestes{display:flex;gap:5px;align-items:center;justify-self:end}
+.mc{position:relative;flex:0 0 auto;width:25px;height:25px;display:grid;place-items:center;border-radius:7px;color:var(--cream3);transition:color .15s,background-color .15s}
+.mc::after{content:"";position:absolute;inset:-6px -2px}
+.mc svg{width:11px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+.mc:hover{color:var(--cream);background:var(--wire)}
+.mc[aria-pressed="true"]{color:var(--blueTxt)}.mc[aria-pressed="true"] svg{fill:currentColor}
+/* La liste de cote : une ligne, qui defile */
+.cote{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 11px;border-bottom:1px solid var(--wire)}
+.cote[hidden]{display:none}
+.cote>span{flex:0 0 auto;font-family:var(--m);font-size:10px;color:var(--cream3)}
+#coteL{display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px}
+#coteL::-webkit-scrollbar{display:none}
+.ct{flex:0 0 auto;display:inline-flex;align-items:center;border:1px solid var(--wire2);border-radius:7px;color:var(--cream3)}
+.ctp{display:inline-flex;align-items:baseline;gap:6px;max-width:168px;padding:5px 2px 5px 9px;color:inherit}
+.ctp b{font-weight:600;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctp i{font-family:var(--m);font-style:normal;font-size:10px}
+.ctx{padding:5px 8px 5px 5px;font-size:9px;color:var(--cream3)}.ctx:hover{color:var(--redTxt)}
+.ct.cale{border-color:var(--blueTxt);color:var(--cream)}.ct.cale .ctp i{color:var(--blueTxt)}
+body[data-densite="barre"] .cote{display:none}
+/* De loin, seuls ceux qui se calent maintenant meritent la place */
+body[data-densite="loin"] .cote>span,body[data-densite="loin"] .ct:not(.cale){display:none}
+body[data-densite="loin"]:not([data-cote="cale"]) .cote{display:none}
+body[data-densite="loin"] .ctp b{font-size:17px}body[data-densite="loin"] .ctp{max-width:300px}
 body[data-densite="loin"] #rail,body[data-densite="loin"] #tiroir,body[data-densite="loin"] .striplbl,body[data-densite="loin"] .ref .a,body[data-densite="loin"] .ref .m>span:not(#refD),body[data-densite="loin"] #btnBulle,body[data-densite="loin"] #btnLand,body[data-densite="loin"] .foot .st,
 body[data-densite="loin"] #list .row.tempo:nth-child(n+3),body[data-densite="loin"] .row.tempo .fx,body[data-densite="loin"] .row.tempo .bpmc,body[data-densite="loin"] .row.tempo .sc,body[data-densite="loin"] .row.tempo>.plan{display:none}
 body[data-densite="loin"] .ref{padding:10px 14px 12px}
@@ -1309,7 +1333,8 @@ body[data-densite="loin"] .gros b{display:block;font-family:var(--d);font-weight
 body[data-densite="loin"] .gros b.k{color:var(--blueTxt)}body[data-densite="loin"] .gros b.flou{color:var(--cream3)}
 body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .gros b{font-size:38px;color:var(--cream)}body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .gros b.k{color:var(--blueTxt)}body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .gros b.flou{color:var(--cream3)}
 body[data-densite="loin"] .gros em{display:block;margin-top:5px;font-family:var(--m);font-style:normal;font-size:10px;letter-spacing:.08em;color:var(--cream3)}
-body[data-densite="loin"] .row.tempo .go{grid-column:2;grid-row:2;align-self:end;padding:10px 12px;font-size:12px}
+body[data-densite="loin"] .row.tempo .gestes{grid-column:2;grid-row:2;align-self:end}
+body[data-densite="loin"] .row.tempo .go{padding:10px 12px;font-size:12px}
 /* ------------------------------------------------------------
    Sans les instants (1.9.0) : le reglage « Montrer quand lancer ».
    Le compte a rebours, les points de mix et leurs reperes sur le
@@ -1463,6 +1488,9 @@ body[data-instants="non"] #refD,body[data-instants="non"] .plan,body[data-instan
   <div class="cl" id="lCl" style="display:none"><b>Clôture</b><s id="lClT"></s><button id="lClX">Changer</button></div>
   </div>
 </div>
+
+<!-- Les titres que le DJ garde pour plus tard (1.10.0). -->
+<div class="cote" id="cote" hidden><span>De côté</span><div id="coteL"></div></div>
 
 <div class="listwrap" id="listwrap">
   <div class="list" id="list">
@@ -1985,6 +2013,42 @@ function keyHTML(r) {
          esc(r.key) + (r.keySure === false ? ' ?' : '') + '</span>';
 }
 
+/* Les deux gestes d'une proposition : la garder, ou la prendre. */
+let deCote = [];
+const SIGNET = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2.2 1.4h7.6v11L6 9.4l-3.8 3z"/></svg>';
+function actHTML(r) {
+  const oui = deCote.some(c => c.id === r.id);
+  return '<div class="gestes"><button class="mc" data-cote="' + r.id + '" aria-pressed="' + oui + '" aria-label="Mettre de côté" title="Mettre de côté pour plus tard">' + SIGNET +
+    '</button><button class="go" data-id="' + r.id + '">' + (enDemo ? 'Lancer' : 'Copier') + '</button></div>';
+}
+/* La liste de cote. Un titre s'allume quand il se cale sur ce qui
+   tourne : c'est le moment de le passer. */
+function renderCote(l) {
+  deCote = Array.isArray(l) ? l : [];
+  const box = $('#cote'), avant = box.hidden;
+  box.hidden = !deCote.length;
+  document.body.dataset.cote = deCote.some(c => c.cale) ? 'cale' : deCote.length ? 'oui' : 'non';
+  $('#coteL').innerHTML = deCote.map(c =>
+    '<span class="ct' + (c.cale ? ' cale' : '') + '" draggable="true" data-drag="' + c.id + '">' +
+    '<button class="ctp" data-id="' + c.id + '" title="' + (c.cale ? 'Se cale maintenant' : 'Pas sur ce morceau') + '"><b data-brut>' + esc(c.title) + '</b>' + (c.key ? '<i>' + esc(c.key) + '</i>' : '') + '</button>' +
+    '<button class="ctx" data-cote="' + c.id + '" aria-label="Retirer" title="Retirer">✕</button></span>').join('');
+  for (const b of document.querySelectorAll('#list .mc')) b.setAttribute('aria-pressed', deCote.some(c => c.id === Number(b.dataset.cote)));
+  if (avant !== box.hidden || deCote.length) fitHeight();
+  marquerGlissables();
+}
+document.addEventListener('click', async e => {
+  const m = e.target.closest && e.target.closest('[data-cote]');
+  if (m && m.tagName === 'BUTTON') {
+    const r = await window.liaison.coteBasculer(Number(m.dataset.cote));
+    if (r && r.pleine) toast('Déjà ' + r.max + ' titres de côté. Retires-en un d\'abord.', true);
+    return;
+  }
+  const c = e.target.closest && e.target.closest('.ctp');
+  if (!c) return;
+  const r = await window.liaison.loadTrack(Number(c.dataset.id));
+  if (r && r.ok && !r.demo) toast('« ' + r.copied + ' » copié — colle dans ta recherche');
+});
+
 /* « De loin », un titre long prend un corps plus petit au lieu d'etre coupe. */
 function longueur(t) { const n = String(t || '').length; return n > 42 ? ' data-long="tres"' : n > 20 ? ' data-long' : ''; }
 /* Les trois chiffres du titre, en grand : montres « de loin » seulement. */
@@ -2013,7 +2077,7 @@ function renderSug(list) {
         <span class="n" data-brut${longueur(r.title)}>${esc(r.title)}</span>
         <span class="mm">${r.horsFenetre || r.horsRepertoire || r.cloture || r.client || r.horsBulle || (r.deja && r.deja.texte) ? `<span class="bd">${r.horsFenetre ? '<span class="hf">HORS FENÊTRE</span>' : ''}${r.horsRepertoire ? (r.horsFenetre?' · ':'') + '<span class="hr">' + esc(r.horsRepertoire.toUpperCase()) + '</span>' : ''}${r.cloture ? ((r.horsFenetre||r.horsRepertoire)?' · ':'') + '<span class="clo">CLÔTURE</span>' : ''}${r.horsBulle ? ((r.horsFenetre||r.horsRepertoire||r.cloture)?' · ':'') + '<span class="hb">HORS BULLE</span>' : ''}${r.client ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.horsBulle)?' · ':'') + '<span class="ask">DEMANDÉ</span>' : ''}${r.deja && r.deja.texte ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.client||r.horsBulle)?' · ':'') + dejaBrut(r) : ''}</span>` : ''}<span class="fx">${keyHTML(r)} ${transHTML(r.transition)}${r.trend >= 70 ? ' · <span class="up">TENDANCE</span>' : ''}${r.relance ? ' · <span class="up">RELANCE</span>' : ''}</span><span class="ar" data-brut>${esc(r.artist || '')}</span></span>
       </span>
-      <button class="go" data-id="${r.id}">${enDemo ? 'Lancer' : 'Copier'}</button>
+      ${actHTML(r)}
       ${planHTML(r)}
     </div>`).join('');
   renderStrip(curStruct, list[0] && list[0].plan);
@@ -2038,7 +2102,7 @@ function renderSos(list) {
         <span class="n" data-brut${longueur(r.title)}>${esc(r.title)}</span>
         <span class="mm">${r.client || r.horsBulle || (r.deja && r.deja.texte) ? `<span class="bd">${r.horsBulle ? '<span class="hb">HORS BULLE</span>' : ''}${r.client ? (r.horsBulle?' · ':'') + '<span class="ask">DEMANDÉ</span>' : ''}${r.deja && r.deja.texte ? ((r.client||r.horsBulle)?' · ':'') + dejaBrut(r) : ''}</span>` : ''}<span class="fx">${keyHTML(r)} · É ${r.energy} · ${esc(r.why)}</span><span class="ar" data-brut>${esc(r.artist || '')}</span></span>
       </span>
-      <button class="go" data-id="${r.id}">${enDemo ? 'Lancer' : 'Copier'}</button>
+      ${actHTML(r)}
       ${planHTML(r)}
     </div>`).join('');
   fitHeight();
@@ -2961,6 +3025,8 @@ window.liaison.on('demo', renderDemo);
 /* Le reglage change dans la fenetre des reglages : le widget suit. */
 function poserInstants(oui) { document.body.dataset.instants = oui === false ? 'non' : 'oui'; fitHeight(); }
 window.liaison.on('instants', poserInstants);
+window.liaison.on('cote', renderCote);
+window.liaison.cote().then(renderCote);
 
 window.liaison.on('toast', t => toast(t.texte, t.rouge));
 window.liaison.on('now', renderNow);

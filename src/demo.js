@@ -84,6 +84,7 @@ function bibliotheque() {
 function creer(engine) {
   const biblio = bibliotheque();
   const structures = new Map(biblio.map((t, i) => [t.id, structureDe(t.bpm, TITRES[i][7], TITRES[i][8])]));
+  let cote = [];
   let courant = biblio[0], joues = [courant.id], arc = 'up', serie = 0, propositions = [], gestes = 0;
 
   const plan = t => engine.mixPlan(courant, t, structures.get(courant.id), structures.get(t.id));
@@ -124,6 +125,20 @@ function creer(engine) {
     }),
     suggestions,
     structure: id => structures.get(id) || null,
+    /* Les titres de cote : le vrai moteur dit lequel se cale. */
+    cote() {
+      cote = cote.filter(id => id !== courant.id);
+      const pistes = cote.map(trouver).filter(Boolean);
+      const notes = new Map(engine.suggest(courant, pistes, { dna: { House: 1 }, arc: 'hold', limit: 12 }).map(r => [r.track.id, r]));
+      return pistes.map(t => { const r = notes.get(t.id); return { id: t.id, title: t.title, artist: t.artist, key: t.key, bpm: t.bpm, total: r ? r.total : 0, cale: !!(r && !r.horsFenetre && r.total >= 60) }; })
+        .sort((a, b) => (b.cale ? 1 : 0) - (a.cale ? 1 : 0) || b.total - a.total);
+    },
+    basculerCote(id) {
+      if (!trouver(id)) return { ok: false };
+      const y = cote.includes(id);
+      cote = y ? cote.filter(x => x !== id) : cote.concat(id);
+      return { ok: true, dedans: !y };
+    },
     secours() {
       const vivier = biblio.filter(t => t.id !== courant.id && !joues.includes(t.id));
       return engine.rescue(courant, vivier, { dna: { House: 1 }, structures: structures, limit: 3 }).map(r => ({
