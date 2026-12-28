@@ -1,5 +1,15 @@
 # Liaison
 
+**In English.** Liaison is a small widget for DJs on Mac and Windows. It reads the
+track playing in Serato DJ, Traktor Pro, VirtualDJ or rekordbox and suggests tracks
+from your own library that mix with it: key (Camelot wheel), tempo, energy, genre.
+An SOS button brings up your backup playlist when the floor empties, and guests send
+requests with a QR code. The analysis runs on your computer.
+[Download and free trial](https://liaisondj.app/en/download.html) ·
+[Site in English](https://liaisondj.app/en/)
+
+The source is public, but Liaison is a paid app: see LICENSE.
+
 Widget de cabine pour DJ : il lit le morceau charge sur le deck et propose, en
 direct, les titres de ta bibliotheque qui s'enchainent vraiment — harmonie
 (roue de Camelot), tempo, timbre, energie de la salle — puis donne les trois
