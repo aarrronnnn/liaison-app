@@ -8,13 +8,13 @@ on:
     inputs:
       identite:
         description: "Package/Identity/Name"
-        default: "Liaison.Essai"
+        default: "AaronDamy.Liaison"
       editeur:
         description: "Package/Identity/Publisher (CN=...)"
-        default: "CN=00000000-0000-0000-0000-000000000000"
+        default: "CN=24D6EEC6-F403-4247-8069-F4A3AAD5F0FC"
       nom_editeur:
         description: "PublisherDisplayName"
-        default: "Liaison"
+        default: "Aaron Damy"
 
 permissions:
   contents: read
@@ -52,7 +52,11 @@ jobs:
           Start-Process "shell:AppsFolder\$($p.PackageFamilyName)!Liaison"
           Start-Sleep 25
           $n = @(Get-Process Liaison -ErrorAction SilentlyContinue).Count
+          Get-Content paquet/AppxManifest.xml
           Write-Host "processus Liaison : $n"
           if ($n -lt 2) { throw "l'application ne tient pas" }
+      - name: Le Store lit-il la bibliotheque ?
+        shell: bash
+        run: ls -lh dist/*.appx
       - uses: actions/upload-artifact@v6
         with: { name: liaison-store, path: dist/*.appx }

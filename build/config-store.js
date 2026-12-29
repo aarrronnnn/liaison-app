@@ -3,12 +3,14 @@
    plus l'identite donnee par Partner Center. Voir store.yml. */
 const b = JSON.parse(JSON.stringify(require('../package.json').build));
 b.win.target = [{ target: 'appx', arch: ['x64'] }];
+/* ffprobe-static embarque Mac, Linux et Windows : le Store ne prend que Windows. */
+b.files = b.files.concat(['!node_modules/ffprobe-static/bin/darwin/**', '!node_modules/ffprobe-static/bin/linux/**', '!node_modules/ffprobe-static/bin/win32/ia32/**']);
 b.appx = {
   applicationId: 'Liaison',
   displayName: 'Liaison',
-  identityName: process.env.IDENTITE || 'Liaison.Essai',
-  publisher: process.env.EDITEUR || 'CN=00000000-0000-0000-0000-000000000000',
-  publisherDisplayName: process.env.NOM_EDITEUR || 'Liaison',
+  identityName: process.env.IDENTITE || 'AaronDamy.Liaison',
+  publisher: process.env.EDITEUR || 'CN=24D6EEC6-F403-4247-8069-F4A3AAD5F0FC',
+  publisherDisplayName: process.env.NOM_EDITEUR || 'Aaron Damy',
   backgroundColor: '#101216',
   languages: ['fr-FR', 'en-US', 'it-IT', 'es-ES', 'de-DE', 'pt-BR', 'nl-NL'],
   artifactName: 'Liaison-Store-${version}.${ext}'
