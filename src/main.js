@@ -4705,6 +4705,8 @@ function regarderLEssai() {
 }
 
 async function regarderLesMaj() {
+  /* Installee depuis le Microsoft Store : c'est lui qui met a jour. */
+  if (process.windowsStore) return;
   let r;
   try { r = await maj.verifier(app.getVersion(), require('./license').API_LISTE || [require('./license').API]); }
   catch (e) { return; }

@@ -1,0 +1,58 @@
+name: Paquet Microsoft Store
+
+# Le Store signe lui-meme le paquet : plus d'ecran bleu SmartScreen.
+# Les trois valeurs viennent de Partner Center, Identite du produit.
+# Ce ne sont pas des secrets : elles sont lisibles dans tout paquet publie.
+on:
+  workflow_dispatch:
+    inputs:
+      identite:
+        description: "Package/Identity/Name"
+        default: "Liaison.Essai"
+      editeur:
+        description: "Package/Identity/Publisher (CN=...)"
+        default: "CN=00000000-0000-0000-0000-000000000000"
+      nom_editeur:
+        description: "PublisherDisplayName"
+        default: "Liaison"
+
+permissions:
+  contents: read
+
+jobs:
+  store:
+    runs-on: windows-latest
+    env:
+      IDENTITE: ${{ inputs.identite }}
+      EDITEUR: ${{ inputs.editeur }}
+      NOM_EDITEUR: ${{ inputs.nom_editeur }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+      - name: Construire
+        shell: bash
+        run: |
+          node build/config-store.js > store.json
+          npx electron-builder --win appx --x64 --publish never --config store.json
+          ls -lh dist/*.appx
+      - name: L'installer et l'ouvrir comme le ferait le Store
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1 | Out-Null
+          New-Item -ItemType Directory paquet | Out-Null
+          Copy-Item (Get-Item dist/*.appx) paquet.zip
+          Expand-Archive paquet.zip paquet
+          Remove-Item paquet/AppxBlockMap.xml,paquet/AppxSignature.p7x,'paquet/`[Content_Types`].xml' -ErrorAction SilentlyContinue
+          Add-AppxPackage -Register paquet/AppxManifest.xml
+          $p = Get-AppxPackage | Where-Object { $_.Name -eq $env:IDENTITE }
+          if (-not $p) { throw 'paquet non enregistre' }
+          Start-Process "shell:AppsFolder\$($p.PackageFamilyName)!Liaison"
+          Start-Sleep 25
+          $n = @(Get-Process Liaison -ErrorAction SilentlyContinue).Count
+          Write-Host "processus Liaison : $n"
+          if ($n -lt 2) { throw "l'application ne tient pas" }
+      - uses: actions/upload-artifact@v6
+        with: { name: liaison-store, path: dist/*.appx }
