@@ -54,10 +54,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Le Mac Intel : GitHub manque souvent de Mac Apple a preter, et un
-        # essai jamais demarre etait annonce comme un echec. Les Mac Apple
-        # restent testes a chaque publication (build.yml) et a la demande.
-        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest","macos-15-intel","macos-latest"]' || '["ubuntu-latest","windows-latest","macos-15-intel"]') }}
+        # GitHub manque souvent de Mac Apple a preter : un essai jamais
+        # demarre etait annonce comme un echec. Le Mac Apple tourne a la
+        # demande, et chaque publication y ouvre le paquet (build.yml).
+        # Le Mac Intel ouvre l'application plus bas ; ici, ses vitesses
+        # (50 000 titres sur une machine de 2018) depassent nos seuils.
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
     name: essais (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
