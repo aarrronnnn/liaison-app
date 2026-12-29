@@ -16,6 +16,8 @@ jobs:
       - name: Valider et installer
         shell: pwsh
         run: |
+          Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
+          Repair-WinGetPackageManager -Latest -Force
           winget --version
           winget settings --enable LocalManifestFiles
           winget validate --manifest build/winget
