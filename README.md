@@ -5,14 +5,8 @@ track playing in Serato DJ, Traktor Pro, VirtualDJ or rekordbox and suggests tra
 from your own library that mix with it: key (Camelot wheel), tempo, energy, genre.
 An SOS button brings up your backup playlist when the floor empties, and guests send
 requests with a QR code. The analysis runs on your computer.
-In English, French, Italian, Spanish, German, Portuguese and Dutch.
-
-[![Liaison suggesting the next track](https://liaisondj.app/presse/en-1.webp)](https://liaisondj.app/film/en-large.mp4)
-
 [Download and free trial](https://liaisondj.app/en/download.html) ·
-[Site in English](https://liaisondj.app/en/) ·
-[31-second video](https://liaisondj.app/film/en-large.mp4) ·
-[Press kit](https://liaisondj.app/en/press.html)
+[Site in English](https://liaisondj.app/en/)
 
 The source is public, but Liaison is a paid app: see LICENSE.
 
