@@ -289,6 +289,7 @@ jobs:
       # body, path, merge-multiple). upload v6 et download v8 sont
       # de la meme generation de stockage (v4+), donc compatibles.
       # ------------------------------------------------------------
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v8
         with: { path: dist, merge-multiple: true }
       - run: ls -lh dist
@@ -298,11 +299,6 @@ jobs:
             dist/*.dmg
             dist/*.exe
           name: Liaison ${{ github.ref_name }}
-          body: |
-            - Liaison parle maintenant allemand, portugais et néerlandais, en plus du français, de l'anglais, de l'italien et de l'espagnol. La page des invités, l'affiche et la carte de soirée aussi.
-            - Au premier lancement, le contexte part du pays de ton ordinateur, et plus de la France pour tout le monde.
-
-            New: Liaison now speaks German, Portuguese and Dutch, and starts from your own country's music.
-
-            **macOS** : première ouverture dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ». Une seule fois.
-            **Windows** : « Informations complémentaires », puis « Exécuter quand même ».
+          # Les notes vivent dans un fichier : verifier-config.js refuse
+          # une version dont les notes sont restees celles d'avant.
+          body_path: build/notes-version.md

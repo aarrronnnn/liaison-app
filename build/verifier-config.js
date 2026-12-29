@@ -69,6 +69,17 @@ const path = require('path');
     manques.push('deleteAppDataOnUninstall effacerait les reglages et le journal de soirees');
   }
 
+  /* La 1.12.0 est sortie avec les notes de la 1.11.1 : elles etaient
+     recopiees dans build.yml et personne ne les relisait. */
+  {
+    const v = require('../package.json').version;
+    const notes = require('fs').readFileSync(require('path').join(__dirname, 'notes-version.md'), 'utf8');
+    if (!notes.startsWith('<!-- ' + v + ' -->')) {
+      console.log('NOTES DE VERSION : build/notes-version.md ne parle pas de la ' + v + '.');
+      process.exit(1);
+    }
+  }
+
   if (manques.length) {
     console.log('INSTALLATEUR WINDOWS : garde-fou manquant\n');
     for (const m of manques) console.log('  — ' + m);

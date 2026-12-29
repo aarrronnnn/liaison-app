@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 PackageIdentifier: AaronDamy.Liaison
-PackageVersion: 1.11.1
+PackageVersion: 1.12.0
 MinimumOSVersion: 10.0.17763.0
 InstallerType: nullsoft
 Scope: user
@@ -8,7 +8,7 @@ UpgradeBehavior: install
 ReleaseDate: 2026-12-29
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/aarrronnnn/liaison-app/releases/download/v1.11.1/Liaison-Setup-1.11.1.exe
-  InstallerSha256: 51B8ADB728E352CDBFC1E04E318DAF7FA0A20F9C45433293D3A0BD757809FEB2
+  InstallerUrl: https://github.com/aarrronnnn/liaison-app/releases/download/v1.12.0/Liaison-Setup-1.12.0.exe
+  InstallerSha256: 24F44D7F25A3B232B8D0CBC1B2A9879487CC67FFB556AC20279FB8B9991FE77E
 ManifestType: installer
 ManifestVersion: 1.28.0
