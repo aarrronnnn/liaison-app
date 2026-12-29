@@ -335,6 +335,7 @@ color:var(--cream3);margin-top:4px}
 .mm .kk.vide{color:var(--dim);font-weight:400}
 /* « HORS FENETRE » : la seule etiquette rouge qui parle de mix et
    pas de programmation. Elle dit « celui-la, tu le coupes ». */
+.mm .vr{color:var(--cream2,var(--cream));letter-spacing:.04em}
 .mm .hf{color:var(--redTxt);font-weight:700;letter-spacing:.04em}
 /* « rare dans ta bibliotheque » : une explication, pas un reproche.
    Le morceau est la parce qu'il n'y avait rien de mieux — la
@@ -1418,7 +1419,11 @@ body[data-instants="non"] #refD,body[data-instants="non"] .plan,body[data-instan
   <div class="pan" id="tGenre">
     <div class="tt">Styles de ta bibliothèque<i id="gInfo"></i></div>
     <div class="gwrap" id="gWrap"><span class="vide">Lecture…</span></div>
-    <div class="hint2">Ces styles retombent tout seuls dès que le morceau suivant démarre.</div>
+    <div id="dBloc" style="display:none;margin-top:10px">
+      <div class="tt">Années de sortie</div>
+      <div class="gwrap" id="dWrap"></div>
+    </div>
+    <div class="hint2">Ces choix retombent tout seuls dès que le morceau suivant démarre.</div>
   </div>
   <!-- La marge de tempo, au reglet. -->
   <div class="pan" id="tTempo">
@@ -1441,6 +1446,11 @@ body[data-instants="non"] #refD,body[data-instants="non"] .plan,body[data-instan
     <div class="tt">Filtres de soirée<i>ils tiennent jusqu’à ce que tu les retires</i></div>
     <div class="lignes">
       <select id="fCrate" title="Ne proposer que depuis cette liste"><option value="">Toute la bibliothèque</option></select>
+      <select id="fVersion" title="Quand tu as plusieurs versions d'un même titre, laquelle proposer">
+        <option value="">Version : peu importe</option>
+        <option value="longue">Version : longue (intro, extended)</option>
+        <option value="courte">Version : courte (radio)</option>
+      </select>
       <button class="f" id="fPlayed" aria-pressed="false" title="Ne plus proposer ce qui est déjà passé ce soir">Pas déjà joué</button>
       <button class="f" id="fExpl" aria-pressed="false" title="Écarter ce qui est annoncé comme explicite">Sans gros mots</button>
       <button class="f" id="fBpm" aria-pressed="false" title="Verrouiller une plage de tempo fixe">BPM fixe</button>
@@ -2075,7 +2085,7 @@ function renderSug(list) {
       ${bpmHTML(r)}${grosHTML(r)}
       <span style="min-width:0">
         <span class="n" data-brut${longueur(r.title)}>${esc(r.title)}</span>
-        <span class="mm">${r.horsFenetre || r.horsRepertoire || r.cloture || r.client || r.horsBulle || (r.deja && r.deja.texte) ? `<span class="bd">${r.horsFenetre ? '<span class="hf">HORS FENÊTRE</span>' : ''}${r.horsRepertoire ? (r.horsFenetre?' · ':'') + '<span class="hr">' + esc(r.horsRepertoire.toUpperCase()) + '</span>' : ''}${r.cloture ? ((r.horsFenetre||r.horsRepertoire)?' · ':'') + '<span class="clo">CLÔTURE</span>' : ''}${r.horsBulle ? ((r.horsFenetre||r.horsRepertoire||r.cloture)?' · ':'') + '<span class="hb">HORS BULLE</span>' : ''}${r.client ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.horsBulle)?' · ':'') + '<span class="ask">DEMANDÉ</span>' : ''}${r.deja && r.deja.texte ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.client||r.horsBulle)?' · ':'') + dejaBrut(r) : ''}</span>` : ''}<span class="fx">${keyHTML(r)} ${transHTML(r.transition)}${r.trend >= 70 ? ' · <span class="up">TENDANCE</span>' : ''}${r.relance ? ' · <span class="up">RELANCE</span>' : ''}</span><span class="ar" data-brut>${esc(r.artist || '')}</span></span>
+        <span class="mm">${r.horsFenetre || r.horsRepertoire || r.cloture || r.client || r.horsBulle || (r.deja && r.deja.texte) ? `<span class="bd">${r.horsFenetre ? '<span class="hf">HORS FENÊTRE</span>' : ''}${r.horsRepertoire ? (r.horsFenetre?' · ':'') + '<span class="hr">' + esc(r.horsRepertoire.toUpperCase()) + '</span>' : ''}${r.cloture ? ((r.horsFenetre||r.horsRepertoire)?' · ':'') + '<span class="clo">CLÔTURE</span>' : ''}${r.horsBulle ? ((r.horsFenetre||r.horsRepertoire||r.cloture)?' · ':'') + '<span class="hb">HORS BULLE</span>' : ''}${r.client ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.horsBulle)?' · ':'') + '<span class="ask">DEMANDÉ</span>' : ''}${r.deja && r.deja.texte ? ((r.horsFenetre||r.horsRepertoire||r.cloture||r.client||r.horsBulle)?' · ':'') + dejaBrut(r) : ''}</span>` : ''}<span class="fx">${keyHTML(r)} ${transHTML(r.transition)}${r.trend >= 70 ? ' · <span class="up">TENDANCE</span>' : ''}${r.relance ? ' · <span class="up">RELANCE</span>' : ''}${r.version ? ' · <span class="vr">' + esc(r.version) + '</span>' : ''}</span><span class="ar" data-brut>${esc(r.artist || '')}</span></span>
       </span>
       ${actHTML(r)}
       ${planHTML(r)}
@@ -2437,9 +2447,10 @@ document.querySelectorAll('[data-arc]').forEach(b => b.onclick = () => {
    heure-la.
    ============================================================ */
 let fEtat = { crate: null, skipPlayed: false, noExplicit: false, bpmMin: 0, bpmMax: 0,
-              genres: [], marge: 0, energyMin: 0, energyMax: 0 };
+              genres: [], decennies: [], marge: 0, energyMin: 0, energyMax: 0 };
 let fTotal = 0, fVide = false, fBpmJoue = 0;
 let panOuvert = null;          /* quel volet du tiroir est deplie */
+let decenniesLues = null;      /* les decennies presentes chez le DJ */
 let genresLus = null;          /* les etiquettes du DJ, lues une fois */
 
 const nbfr = x => Number(x || 0).toLocaleString('fr-FR');
@@ -2448,7 +2459,7 @@ const nbfr = x => Number(x || 0).toLocaleString('fr-FR');
    chiffre qui decide si le bouton « Vider » a une raison d'etre. */
 function fActifs() {
   return (fEtat.crate ? 1 : 0) + (fEtat.skipPlayed ? 1 : 0) + (fEtat.noExplicit ? 1 : 0) +
-         ((fEtat.bpmMin || fEtat.bpmMax) ? 1 : 0) + (fEtat.genres.length ? 1 : 0) +
+         ((fEtat.bpmMin || fEtat.bpmMax) ? 1 : 0) + (fEtat.genres.length ? 1 : 0) + (fEtat.decennies.length ? 1 : 0) +
          (fEtat.marge > 0 ? 1 : 0) + ((fEtat.energyMin || fEtat.energyMax) ? 1 : 0);
 }
 
@@ -2471,7 +2482,7 @@ function paintRail() {
     b.querySelector('b').textContent = on ? texte : mot;
     b.querySelector('b').className = on ? '' : 'w';
   };
-  const g = fEtat.genres;
+  const g = fEtat.genres.concat(fEtat.decennies.slice().sort().map(String));
   pose('#pGenre', g.length > 0,
        g.length === 1 ? g[0] : g[0] + ' +' + (g.length - 1), 'Style');
   pose('#pTempo', fEtat.marge > 0, '± ' + fEtat.marge + ' %', 'Tempo');
@@ -2496,8 +2507,8 @@ function renderFiltCount(r) {
   /* main.js renvoie desormais l'etat COMPLET a chaque changement,
      y compris quand c'est LUI qui remet les filtres d'instant a
      zero au morceau suivant. Si l'etat est la, il fait foi. */
-  if (r && r.etat) { fEtat = Object.assign({ genres: [], marge: 0, energyMin: 0, energyMax: 0 }, r.etat);
-                     fEtat.genres = fEtat.genres || []; }
+  if (r && r.etat) { fEtat = Object.assign({ genres: [], decennies: [], marge: 0, energyMin: 0, energyMax: 0 }, r.etat);
+                     fEtat.genres = fEtat.genres || []; fEtat.decennies = fEtat.decennies || []; }
   if (r && typeof r.total === 'number') fTotal = r.total;
   if (r && typeof r.bpm === 'number') fBpmJoue = r.bpm;
   if (r) fVide = !!r.vide;
@@ -2534,13 +2545,16 @@ function ouvrirPan(pan) {
   $('#tiroir').classList.toggle('on', !!panOuvert);
   for (const id of ['tGenre','tTempo','tEnergie','tListe'])
     $('#' + id).classList.toggle('on', panOuvert === id);
+  /* La bibliotheque a pu etre lue depuis la derniere ouverture : une
+     liste vide gardee en memoire laissait « Style » vide toute la nuit. */
+  genresLus = null; decenniesLues = null;
   paintRail();
   if (panOuvert) paintPan();
   fitHeight();
 }
 
 function paintPan() {
-  if (panOuvert === 'tGenre')   peindreGenres();
+  if (panOuvert === 'tGenre') { peindreGenres(); peindreDecennies(); }
   if (panOuvert === 'tTempo')   peindreTempo();
   if (panOuvert === 'tEnergie') peindreEnergie();
   if (panOuvert === 'tListe')   peindreListe();
@@ -2611,6 +2625,27 @@ $('#gWrap').addEventListener('click', e => {
   if (i >= 0) fEtat.genres.splice(i, 1); else fEtat.genres.push(g);
   peindreGenres(); paintRail();
   pushFilt({ fGenres: fEtat.genres.slice() });
+});
+
+/* Les decennies : celles que portent ses fichiers, avec leur compte.
+   Sans annee dans les tags, la rangee ne s'affiche pas. */
+async function peindreDecennies() {
+  if (!decenniesLues) {
+    try { decenniesLues = (window.liaison.filterDecennies && await window.liaison.filterDecennies()) || []; }
+    catch (e) { decenniesLues = []; }
+  }
+  $('#dBloc').style.display = decenniesLues.length ? '' : 'none';
+  $('#dWrap').innerHTML = decenniesLues.map(x =>
+    '<button data-brut data-d="' + x.d + '" aria-pressed="' + (fEtat.decennies.includes(x.d) ? 'true' : 'false') + '">' +
+    x.d + '<s>' + nbfr(x.n) + '</s></button>').join('');
+  fitHeight();
+}
+$('#dWrap').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  const d = Number(b.dataset.d), i = fEtat.decennies.indexOf(d);
+  if (i >= 0) fEtat.decennies.splice(i, 1); else fEtat.decennies.push(d);
+  peindreDecennies(); paintRail();
+  pushFilt({ fDecennies: fEtat.decennies.slice() });
 });
 
 /* ------------------------------------------------------------
@@ -2696,6 +2731,7 @@ function peindreListe() {
   $('#fMin').value = fEtat.bpmMin || '';
   $('#fMax').value = fEtat.bpmMax || '';
   $('#fCrate').value = fEtat.crate || '';
+  $('#fVersion').value = fEtat.version || '';
 }
 
 async function loadFilt() {
@@ -2717,14 +2753,16 @@ $('#pListe').onclick   = () => ouvrirPan('tListe');
    visible : si on voit en permanence qu'un filtre tourne, il faut
    pouvoir l'eteindre en permanence aussi, sans chercher lequel. */
 $('#railRaz').onclick = () => {
-  fEtat = { crate: null, skipPlayed: false, noExplicit: false, bpmMin: 0, bpmMax: 0,
-            genres: [], marge: 0, energyMin: 0, energyMax: 0 };
+  /* La version preferee reste : elle ne retire aucun titre. */
+  fEtat = { crate: null, skipPlayed: false, noExplicit: false, bpmMin: 0, bpmMax: 0, version: fEtat.version,
+            genres: [], decennies: [], marge: 0, energyMin: 0, energyMax: 0 };
   paintRail(); if (panOuvert) paintPan();
   pushFilt({ fCrate: null, fSkipPlayed: false, fNoExplicit: false, fBpmMin: 0, fBpmMax: 0,
-             fGenres: [], fMarge: 0, fEnergyMin: 0, fEnergyMax: 0 });
+             fGenres: [], fDecennies: [], fMarge: 0, fEnergyMin: 0, fEnergyMax: 0 });
 };
 
 $('#fCrate').onchange = e => { fEtat.crate = e.target.value || null; peindreListe(); pushFilt({ fCrate: fEtat.crate }); };
+$('#fVersion').onchange = e => { fEtat.version = e.target.value; pushFilt({ fVersion: fEtat.version }); };
 $('#fPlayed').onclick = () => { fEtat.skipPlayed = !fEtat.skipPlayed; peindreListe(); pushFilt({ fSkipPlayed: fEtat.skipPlayed }); };
 $('#fExpl').onclick   = () => { fEtat.noExplicit = !fEtat.noExplicit; peindreListe(); pushFilt({ fNoExplicit: fEtat.noExplicit }); };
 $('#fBpm').onclick = async () => {

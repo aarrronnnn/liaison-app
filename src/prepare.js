@@ -19,6 +19,7 @@
    pioche dedans sans reflechir a 2 h du matin.
    ============================================================ */
 const { suggest, keyOf, mmss } = require('./engine');
+const { estOutil } = require('./versions');
 
 const MIN = 60;
 
@@ -104,7 +105,11 @@ async function preparer(o) {
      moment. On ne reprend jamais un morceau deja pris. */
   const pris = new Set();
   const ordre = [];
-  const dispo = library.filter(t => !banned.has(keyOf(t)));
+  const jouables = library.filter(t => !banned.has(keyOf(t)));
+  /* Acapellas, karaokes et boucles : pas dans un set prepare, sauf
+     demande du client, ou si la bibliotheque ne contient rien d'autre. */
+  const pleins = jouables.filter(t => !estOutil(t) || wanted.has(t.id));
+  const dispo = pleins.length ? pleins : jouables;
 
   /* Le depart : ce que le DJ impose, sinon le morceau le plus
      proche du premier point de la courbe, en privilegiant ce que

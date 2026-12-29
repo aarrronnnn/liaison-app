@@ -22,6 +22,7 @@
    ============================================================ */
 
 const { keyOf, mmss, tempoScore, doubleAdmis, chansonDe } = require('./engine');
+const { estOutil } = require('./versions');
 
 const MIN = 60;
 
@@ -88,6 +89,7 @@ function closer(library, opt) {
     /* le dernier morceau de la nuit ne doit pas etre la version longue
        d'un titre deja passe */
     if (chansons && chansons.size && chansons.has(chansonDe(t))) continue;
+    if (estOutil(t)) continue;                 /* on ne finit pas sur une acapella */
     if (!(t.bpm > 0)) continue;
     const e = t.energy == null ? 5 : t.energy;
     /* ni une berceuse, ni le plus gros drop de la nuit */

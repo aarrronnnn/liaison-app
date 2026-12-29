@@ -1844,7 +1844,17 @@
  "— touche une fois : il monte · deux fois : il sort": "· één tik: omhoog · twee tikken: eruit",
  "— un par ligne": "· één per regel",
  "— un par ligne : Artiste - Titre": "· één per regel: Artiest - Titel",
- "○ {0} ferme": "○ {0} gesloten"
+ "○ {0} ferme": "○ {0} gesloten",
+ "Années de sortie": "Jaren van uitgave",
+ "Ces choix retombent tout seuls dès que le morceau suivant démarre.": "Deze keuzes vervallen vanzelf zodra het volgende nummer start.",
+ "Quand tu as plusieurs versions d'un même titre, laquelle proposer": "Welke versie wordt voorgesteld als je er meerdere van hetzelfde nummer hebt",
+ "Version : peu importe": "Versie: maakt niet uit",
+ "Version : longue (intro, extended)": "Versie: lang (intro, extended)",
+ "Version : courte (radio)": "Versie: kort (radio)",
+ "KARAOKÉ": "KARAOKE",
+ "OUTIL DJ": "DJ TOOL",
+ "INSTRU": "INSTR.",
+ "une décennie": "een decennium"
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = NL;
   else r.LIAISON_NL = NL;

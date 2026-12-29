@@ -2098,7 +2098,17 @@
  "Compter mon installation, sans identifiant.": "Count my installation, with no identifier.",
  "Compter mon installation, sans identifiant": "Count my installation, with no identifier",
  "Sept étapes au plus, une fois chacune, de l'installation à tes premières soirées. Jamais un titre, jamais pendant que tu mixes. Le détail est dans les réglages.": "Seven steps at most, once each, from the installation to your first nights. Never a title, never while you're mixing. Details are in the settings.",
- "Une fois chacune : l'installation, la démo, la bibliothèque lue, le premier morceau détecté, les deux premières soirées, un retour après sept jours. Jamais un titre, jamais ta clé,": "Once each: the installation, the demo, the library read, the first track detected, the first two nights, a return after seven days. Never a title, never your key,"
+ "Une fois chacune : l'installation, la démo, la bibliothèque lue, le premier morceau détecté, les deux premières soirées, un retour après sept jours. Jamais un titre, jamais ta clé,": "Once each: the installation, the demo, the library read, the first track detected, the first two nights, a return after seven days. Never a title, never your key,",
+ "Années de sortie": "Release years",
+ "Ces choix retombent tout seuls dès que le morceau suivant démarre.": "These choices clear themselves as soon as the next track starts.",
+ "Quand tu as plusieurs versions d'un même titre, laquelle proposer": "When you have several versions of the same track, which one to suggest",
+ "Version : peu importe": "Version: any",
+ "Version : longue (intro, extended)": "Version: long (intro, extended)",
+ "Version : courte (radio)": "Version: short (radio)",
+ "KARAOKÉ": "KARAOKE",
+ "OUTIL DJ": "DJ TOOL",
+ "INSTRU": "INSTR.",
+ "une décennie": "a decade"
 };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN; else r.LIAISON_EN = EN;
 })(typeof window !== 'undefined' ? window : this);

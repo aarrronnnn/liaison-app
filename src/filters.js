@@ -75,7 +75,20 @@ function estExplicite(t) {
    part sur un deck. C'est main.js qui le fait ; ici on se contente
    de les distinguer, pour que personne n'ait a s'en souvenir.
    ============================================================ */
-const INSTANT = ['genres', 'marge', 'energyMin', 'energyMax'];
+const INSTANT = ['genres', 'decennies', 'marge', 'energyMin', 'energyMax'];
+
+/* La decennie d'un titre : 1987 -> 1980. null si l'annee manque ou si
+   c'est celle d'une reedition (voir anneeDe dans bulle.js). */
+function decennieDe(t) {
+  const an = require('./bulle').anneeDe(t);
+  return an == null ? null : Math.floor(an / 10) * 10;
+}
+/** Les decennies presentes dans la bibliotheque, avec leur compte. */
+function decenniesDuDJ(library) {
+  const n = new Map();
+  for (const t of library || []) { const d = decennieDe(t); if (d != null) n.set(d, (n.get(d) || 0) + 1); }
+  return Array.from(n, ([d, k]) => ({ d: d, n: k })).filter(x => x.n >= 3).sort((a, b) => a.d - b.d);
+}
 
 function build(f) {
   f = f || {};
@@ -127,6 +140,11 @@ function build(f) {
     else active.push(genres.size === 1 ? voulus[0] : genres.size + ' genres');
   }
 
+  /* « La, maintenant, du annees 80. » Un titre sans annee ne passe pas :
+     le DJ a demande une epoque, pas « peut-etre ». */
+  const dec = new Set((Array.isArray(f.decennies) ? f.decennies : []).map(Number).filter(d => d >= 1900 && d <= 2100));
+  if (dec.size) active.push(Array.from(dec).sort().join(', '));
+
   const emin = f.energyMin > 0 ? f.energyMin : null;
   const emax = f.energyMax > 0 && f.energyMax < 10 ? f.energyMax : null;
   if (emin || emax) active.push('Énergie ' + (emin || 1) + '–' + (emax || 10));
@@ -145,6 +163,7 @@ function build(f) {
       for (const tag of tags) { if (genres.has(genresmod.aplatir(tag))) { vu = true; break; } }
       if (!vu) return false;
     }
+    if (dec.size && !dec.has(decennieDe(t))) return false;
     /* Un morceau pas encore analyse porte l'energie par defaut. Le
        filtrer sur ce chiffre-la reviendrait a ecarter tout ce que
        l'analyse n'a pas encore atteint — c'est-a-dire l'essentiel
@@ -178,4 +197,4 @@ function apply(library, f) {
   return { tracks: out, vide: false, active: t.active };
 }
 
-module.exports = { build, apply, estExplicite, INSTANT };
+module.exports = { build, apply, estExplicite, decennieDe, decenniesDuDJ, INSTANT };

@@ -1844,7 +1844,17 @@
  "— touche une fois : il monte · deux fois : il sort": "· um toque: sobe · dois toques: fora",
  "— un par ligne": "· uma por linha",
  "— un par ligne : Artiste - Titre": "· uma por linha: Artista - Título",
- "○ {0} ferme": "○ {0} fechado"
+ "○ {0} ferme": "○ {0} fechado",
+ "Années de sortie": "Anos de lançamento",
+ "Ces choix retombent tout seuls dès que le morceau suivant démarre.": "Essas escolhas se desfazem sozinhas assim que a próxima música começa.",
+ "Quand tu as plusieurs versions d'un même titre, laquelle proposer": "Quando você tem várias versões da mesma música, qual sugerir",
+ "Version : peu importe": "Versão: qualquer uma",
+ "Version : longue (intro, extended)": "Versão: longa (intro, extended)",
+ "Version : courte (radio)": "Versão: curta (radio)",
+ "KARAOKÉ": "KARAOKE",
+ "OUTIL DJ": "DJ TOOL",
+ "INSTRU": "INSTR.",
+ "une décennie": "uma década"
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = PT;
   else r.LIAISON_PT = PT;

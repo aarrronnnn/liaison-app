@@ -16,6 +16,7 @@ const epoque = require('./epoque');
 const affinites = require('./affinites');
 const plancher = require('./plancher');
 const parente = require('./parente');
+const versions = require('./versions');
 
 const camelot = k => ({ n: parseInt(k, 10), l: String(k).trim().slice(-1).toUpperCase() });
 
@@ -367,7 +368,7 @@ const keyOf = t => {
    ============================================================ */
 const MOTS_VERSION = 'original|extended|radio|club|clean|dirty|explicit|edit|mix|version|instrumental|' +
                      'remaster(?:ed)?|\\d{4}\\s*remaster(?:ed)?|intro|outro|short|quick\\s*hit|album|single|mono|stereo';
-const VERSION_ENTRE = new RegExp('[\\(\\[]\\s*(?:' + MOTS_VERSION + '|feat\\.?|ft\\.?|featuring)\\b[^\\)\\]]*[\\)\\]]', 'gi');
+const VERSION_ENTRE = new RegExp('[\\(\\[]\\s*(?:' + MOTS_VERSION + '|a\\s?cap+ell?a|acap|karaok[eé]|dj\\s?(?:tool|intro|edit)|feat\\.?|ft\\.?|featuring)\\b[^\\)\\]]*[\\)\\]]', 'gi');
 const VERSION_TIRET = new RegExp('\\s[-–—]\\s*(?:' + MOTS_VERSION + ')\\b.*$', 'i');
 function aPlatUnicode(s) {
   return String(s || '').toLowerCase()
@@ -1337,8 +1338,14 @@ function suggest(cur, library, opt) {
     }
     /* Et par-dessus tout le reste : ce qui vide la salle passe en
        dernier, quelles que soient ses autres qualites. */
+    /* Une acapella, un karaoke, une boucle : le tempo et la tonalite
+       collent, mais la piste n'entend qu'une voix ou un rythme nu. Meme
+       rang que ce qui casse la salle : derriere, jamais jete. Sauf si
+       le client l'a demande ou si le DJ l'a reserve. */
     const tiennent = [], cassent = [];
-    for (const c of out) ((c.plancher != null && c.plancher < CASSE) ? cassent : tiennent).push(c);
+    for (const c of out)
+      ((c.plancher != null && c.plancher < CASSE) ||
+       (!c.client && !c.epinglee && versions.estOutil(c.track)) ? cassent : tiennent).push(c);
     out = cassent.length ? tiennent.concat(cassent) : out;
 
     /* La derniere preference, donc la plus forte : un morceau qu'on
@@ -1397,7 +1404,32 @@ function suggest(cur, library, opt) {
   } else {
     vivier = ordonner(candidats);
   }
-  return sansDoubles(vivier, limit);
+  return versionPreferee(sansDoubles(vivier, limit), vivier, opt.version);
+}
+
+/* ------------------------------------------------------------
+   La bonne version, a la meme place.
+
+   La chanson garde le rang qu'elle a gagne ; seul le fichier change,
+   pour celui que le DJ prefere (longue pour le club, courte pour le
+   mariage). L'autre version doit s'enchainer presque aussi bien : on
+   ne troque pas un enchainement propre contre une intro.
+   ------------------------------------------------------------ */
+const ECART_VERSION = 15;
+function versionPreferee(liste, vivier, pref) {
+  if (pref !== 'longue' && pref !== 'courte') return liste;
+  const parChanson = new Map();
+  liste.forEach((c, i) => { const ch = chansonDe(c.track); if (ch && !c.epinglee) parChanson.set(ch, i); });
+  const out = liste.slice();
+  for (const c of vivier) {
+    const i = parChanson.get(chansonDe(c.track));
+    if (i === undefined || c === out[i]) continue;
+    if (c.track.offline || (liste[i].track.mesure && !c.track.mesure)) continue;
+    if (c.total < liste[i].total - ECART_VERSION) continue;
+    if (c.plancher != null && c.plancher < 12) continue;
+    if (versions.mieux(out[i].track, c.track, pref)) out[i] = c;
+  }
+  return out;
 }
 
 /* Une chanson, une ligne : la mieux placee de ses copies garde la
@@ -1614,6 +1646,8 @@ function rescue(cur, library, opt) {
        l'ecarte vraiment : le sauvetage sert a charger un titre dans
        les trente secondes, pas a esperer qu'un volume revienne. */
     if (t.disparu || t.offline) continue;
+    /* Une voix seule ne remplit pas une piste qui se vide. */
+    if (versions.estOutil(t) && !sures.has(t.id) && !wanted.has(t.id)) continue;
     if (!tempoOk(t.bpm) && !sansTempo) continue;
     const tp = sansTempo ? { s: 50, pct: null, ratio: 1, delta: 0, muet: true }
                          : tempoScore(cur.bpm, t.bpm, opt.demiDouble === true && doubleAdmis(cur, t));

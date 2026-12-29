@@ -1980,7 +1980,17 @@
  "Compter mon installation, sans identifiant.": "Contare la mia installazione, senza identificativo.",
  "Compter mon installation, sans identifiant": "Contare la mia installazione, senza identificativo",
  "Sept étapes au plus, une fois chacune, de l'installation à tes premières soirées. Jamais un titre, jamais pendant que tu mixes. Le détail est dans les réglages.": "Sette tappe al massimo, una volta ciascuna, dall'installazione alle tue prime serate. Mai un titolo, mai mentre mixi. I dettagli sono nelle impostazioni.",
- "Une fois chacune : l'installation, la démo, la bibliothèque lue, le premier morceau détecté, les deux premières soirées, un retour après sept jours. Jamais un titre, jamais ta clé,": "Una volta ciascuna: l'installazione, la demo, la libreria letta, il primo brano rilevato, le prime due serate, un ritorno dopo sette giorni. Mai un titolo, mai la tua chiave,"
+ "Une fois chacune : l'installation, la démo, la bibliothèque lue, le premier morceau détecté, les deux premières soirées, un retour après sept jours. Jamais un titre, jamais ta clé,": "Una volta ciascuna: l'installazione, la demo, la libreria letta, il primo brano rilevato, le prime due serate, un ritorno dopo sette giorni. Mai un titolo, mai la tua chiave,",
+ "Années de sortie": "Anni di uscita",
+ "Ces choix retombent tout seuls dès que le morceau suivant démarre.": "Queste scelte si azzerano da sole appena parte il brano successivo.",
+ "Quand tu as plusieurs versions d'un même titre, laquelle proposer": "Quando hai più versioni dello stesso brano, quale proporre",
+ "Version : peu importe": "Versione: qualsiasi",
+ "Version : longue (intro, extended)": "Versione: lunga (intro, extended)",
+ "Version : courte (radio)": "Versione: corta (radio)",
+ "KARAOKÉ": "KARAOKE",
+ "OUTIL DJ": "DJ TOOL",
+ "INSTRU": "STRUM.",
+ "une décennie": "un decennio"
 };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else r.LIAISON_IT = D;

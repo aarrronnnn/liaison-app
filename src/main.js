@@ -26,6 +26,7 @@ const prepare = require('./prepare');
 const clientlist = require('./clientlist');
 const cratesmod = require('./crates');
 const filtersmod = require('./filters');
+const versionsmod = require('./versions');
 let dernierImport = null;   /* compte rendu du dernier import, pour le diagnostic */
 const genresmod = require('./genres');
 const dossiersmod = require('./dossiers');
@@ -89,7 +90,7 @@ const DEFAULTS = {
      — 'local' la garde sur le Wi-Fi du lieu, sans jamais sortir. */
   guestNow: true, guestMode: 'auto', guestCode: '', guestSecret: '',
   spotifyId: '', spotifySecret: '',
-  /* les filtres de cabine — l'etat des quatre interrupteurs */
+  /* les filtres de cabine — l'etat des interrupteurs */
   fCrate: null, fSkipPlayed: false, fNoExplicit: false, fBpmMin: 0, fBpmMax: 0,
   /* Les filtres d'instant. Ils ne sont PAS sauvegardes : ils vivent
      le temps d'un morceau et retombent quand le suivant part. Les
@@ -121,7 +122,9 @@ const DEFAULTS = {
      qui l'entend n'en a pas besoin, et peut les retirer (1.9.0). */
   instants: true,
   /* La liste ou SOS pioche d'abord (1.10.0) : un id de crate, ou vide. */
-  fSures: ''
+  fSures: '',
+  /* '' = la mieux classee, 'longue' = intro et extended, 'courte' = radio */
+  fVersion: ''
 };
 
 let config = Object.assign({}, DEFAULTS);
@@ -530,14 +533,15 @@ function loadConfig() {
      fichier. Un DJ qui met Liaison a jour ne doit pas demarrer avec
      un filtre pose il y a trois semaines et qu'il a oublie. */
   config.fGenres = [];
+  config.fDecennies = [];
   config.fMarge = 0;
   config.fEnergyMin = 0;
   config.fEnergyMax = 0;
 }
-/* Les quatre filtres d'instant, nommes une seule fois. Ils sont
+/* Les cinq filtres d'instant, nommes une seule fois. Ils sont
    exclus de l'ecriture disque ici, et remis a zero au chargement :
    deux endroits, une seule liste. */
-const FILTRES_INSTANT = ['fGenres', 'fMarge', 'fEnergyMin', 'fEnergyMax'];
+const FILTRES_INSTANT = ['fGenres', 'fDecennies', 'fMarge', 'fEnergyMin', 'fEnergyMax'];
 
 function saveConfig() {
   /* Ecriture atomique : ce fichier porte les listes du client, saisies
@@ -1638,12 +1642,13 @@ function requestList() {
    changement de morceau renverrait un message de filtres au widget
    pour rien, toute la nuit. */
 function filtresInstantActifs() {
-  return !!((config.fGenres && config.fGenres.length) || config.fMarge > 0 ||
+  return !!((config.fGenres && config.fGenres.length) || (config.fDecennies && config.fDecennies.length) || config.fMarge > 0 ||
             config.fEnergyMin > 0 || config.fEnergyMax > 0);
 }
 
 function razFiltresInstant() {
   config.fGenres = [];
+  config.fDecennies = [];
   config.fMarge = 0;
   config.fEnergyMin = 0;
   config.fEnergyMax = 0;
@@ -1671,9 +1676,11 @@ function etatFiltres() {
       /* les filtres de soiree : ils tiennent jusqu'a ce qu'on les retire */
       crate: config.fCrate, skipPlayed: !!config.fSkipPlayed,
       noExplicit: !!config.fNoExplicit,
+      version: config.fVersion || '',
       bpmMin: config.fBpmMin || 0, bpmMax: config.fBpmMax || 0,
       /* les filtres d'instant : poses pendant un morceau, effaces au suivant */
       genres: (config.fGenres || []).slice(),
+      decennies: (config.fDecennies || []).slice(),
       marge: config.fMarge || 0,
       energyMin: config.fEnergyMin || 0, energyMax: config.fEnergyMax || 0
     },
@@ -1696,7 +1703,7 @@ function currentFilter() {
     playedSongs: setlog ? setlog.playedSongs() : new Set(),
     noExplicit: !!config.fNoExplicit,
     bpmMin: config.fBpmMin || 0, bpmMax: config.fBpmMax || 0,
-    genres: config.fGenres || [],
+    genres: config.fGenres || [], decennies: config.fDecennies || [],
     energyMin: config.fEnergyMin || 0, energyMax: config.fEnergyMax || 0
   };
   /* la cloture reservee sort des suggestions jusqu'a son heure */
@@ -1899,6 +1906,7 @@ function raisonDuVide(cur, vivier, tam) {
     if (config.fCrate) quoi.push('un crate');
     if (config.fBpmMin || config.fBpmMax) quoi.push('une fourchette de tempo');
     if (config.fNoExplicit) quoi.push('le filtre paroles');
+    if (config.fDecennies && config.fDecennies.length) quoi.push('une décennie');
     return { cle: 'vide-filtres', quand: 'vide',
       titre: 'Tes filtres ne laissent presque rien',
       texte: vivier.length + ' morceaux sur ' + sansFiltre + ' passent tes filtres' +
@@ -2038,7 +2046,8 @@ function computeSuggestions(limit) {
     repertoire: repCentre ? { centre: repCentre, ouvertes: repOuvertes } : null,
     /* La marge demandee a la main passe devant celle qu'on a apprise :
        quand le DJ dit « a deux pour cent », il ne demande pas un avis. */
-    marge: config.fMarge > 0 ? config.fMarge / 100 : g.marge
+    marge: config.fMarge > 0 ? config.fMarge / 100 : g.marge,
+    version: config.fVersion || ''
   });
 
   /* On garde les propositions BRUTES : ce sont elles qui portent
@@ -2064,6 +2073,7 @@ function computeSuggestions(limit) {
     return {
       title: r.track.title, artist: r.track.artist, key: r.track.key, bpm: r.track.bpm,
       energy: r.track.energy, id: r.track.id, path: r.track.path,
+      version: versionsmod.etiquette(r.track),
       total: r.total, transition: r.transition.n, why: r.transition.d,
       /* ------------------------------------------------------------
          Le BPM, la cle, et d'ou ils viennent.
@@ -3571,6 +3581,8 @@ ipcMain.handle('filters:set', (e, patch) => {
      retire lui-meme, donc ils vont sur le disque. */
   for (const k of ['fCrate', 'fSkipPlayed', 'fNoExplicit', 'fBpmMin', 'fBpmMax'])
     if (a(k)) config[k] = p[k];
+  /* La version preferee ne retire aucun titre : elle choisit le fichier. */
+  if (a('fVersion')) config.fVersion = ['longue', 'courte'].includes(p.fVersion) ? p.fVersion : '';
 
   /* ------------------------------------------------------------
      Les filtres d'instant.
@@ -3589,6 +3601,10 @@ ipcMain.handle('filters:set', (e, patch) => {
   if (a('fGenres'))
     config.fGenres = Array.isArray(p.fGenres)
       ? p.fGenres.map(x => String(x || '').trim()).filter(Boolean).slice(0, 12)
+      : [];
+  if (a('fDecennies'))
+    config.fDecennies = Array.isArray(p.fDecennies)
+      ? Array.from(new Set(p.fDecennies.map(Number).filter(d => d >= 1900 && d <= 2100 && d % 10 === 0))).slice(0, 12)
       : [];
   if (a('fMarge'))    config.fMarge     = Math.max(0, Math.min(12, Math.round(Number(p.fMarge) || 0)));
   if (a('fEnergyMin')) config.fEnergyMin = Math.max(0, Math.min(10, Math.round(Number(p.fEnergyMin) || 0)));
@@ -3626,6 +3642,7 @@ ipcMain.handle('filters:set', (e, patch) => {
    ce qu'il joue le plus.
    ------------------------------------------------------------ */
 ipcMain.handle('filters:genres', () => genresmod.genresDuDJ(library, 18));
+ipcMain.handle('filters:decennies', () => filtersmod.decenniesDuDJ(library));
 
 /* ============================================================
    TITRES A AVOIR.

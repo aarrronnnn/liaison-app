@@ -101,6 +101,7 @@ contextBridge.exposeInMainWorld('liaison', {
   /* Les etiquettes de style telles qu'elles sont ecrites dans la
      bibliotheque du DJ — pas une nomenclature de Liaison. */
   filterGenres: () => invoke('filters:genres'),
+  filterDecennies: () => invoke('filters:decennies'),
   /* Titres a avoir : ce que la salle a reclame et que le DJ n'a
      pas, plus le classement du moment quand on le demande. */
   aAvoir: opt => invoke('aavoir:get', opt),
