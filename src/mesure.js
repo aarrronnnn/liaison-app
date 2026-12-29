@@ -56,7 +56,7 @@ function charge(attente, version, plateforme, langue) {
     etapes: attente.filter(x => ETAPES.includes(x)),
     v: String(version || '').replace(/[^0-9.]/g, '').slice(0, 12),
     os: plateforme === 'darwin' ? 'mac' : plateforme === 'win32' ? 'win' : 'autre',
-    l: ['fr', 'en', 'it', 'es'].includes(langue) ? langue : 'fr'
+    l: ['fr', 'en', 'it', 'es', 'de', 'pt', 'nl'].includes(langue) ? langue : 'fr'
   };
 }
 

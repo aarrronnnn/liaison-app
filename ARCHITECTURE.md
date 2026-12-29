@@ -1006,3 +1006,9 @@ Le curseur de position avait une transition de 0,5 s relancee toutes les 0,5 s :
 ### Clavier du widget
 
 Cmd/Ctrl + F cherche, Echap referme ce qui est ouvert, les fleches passent d'une proposition a l'autre, Entree copie. Tests 14 a 14quinquies.
+
+## 1.11.0
+
+- **Sept langues** : `src/ui/i18n-{de,pt,nl}.js` s'ajoutent. Une phrase absente retombe sur l'anglais. Les textes hors dictionnaire (carte, affiche, page des invites, dates, notification) ont leurs mots dans leur fichier ; `build/test-pays.js` verifie qu'aucune langue n'en oublie.
+- **Pays de depart** : `src/pays.js` regle le contexte au tout premier lancement, d'apres la region du systeme. Un profil existant n'est jamais touche.
+- **Essais reels** : `build/essai-reel.js` ouvre l'application (Windows, macOS Apple Silicon et Intel, Linux) ; `build/essai-paquet.js` ouvre ce qui sera installe.

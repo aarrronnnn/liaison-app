@@ -1681,6 +1681,9 @@ button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not
   <button type="button" class="f" data-l="en" title="English">EN</button>
   <button type="button" class="f" data-l="it" title="Italiano">IT</button>
   <button type="button" class="f" data-l="es" title="Español">ES</button>
+  <button type="button" class="f" data-l="de" title="Deutsch">DE</button>
+  <button type="button" class="f" data-l="pt" title="Português">PT</button>
+  <button type="button" class="f" data-l="nl" title="Nederlands">NL</button>
 </div>
 <p class="sub">Réglages. Tout reste sur cette machine.</p>
 
@@ -1958,6 +1961,9 @@ button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not
       <option value="en">English</option>
       <option value="it">Italiano</option>
       <option value="es">Español</option>
+      <option value="de">Deutsch</option>
+      <option value="pt">Português</option>
+      <option value="nl">Nederlands</option>
     </select>
 
     <!-- La liste de secours du DJ : celle ou SOS pioche en premier. -->
@@ -3362,11 +3368,11 @@ let GEN = { aimes: [], evites: [] };
 const lignes = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean);
 
 /* ---------- SOIREE 1.8 : dire une date comme un DJ la dit ---------- */
-const LANGUE_PAGE = (/[?&]lang=(en|it|es)\b/.exec(location.search) || [0, 'fr'])[1];
+const LANGUE_PAGE = (/[?&]lang=(en|it|es|de|pt|nl)\b/.exec(location.search) || [0, 'fr'])[1];
 /* Une phrase ecrite dans un champ protege (data-brut), ou melee a un
    nom de soiree : l'observateur ne la touche pas, on la traduit ici. */
 const DIT = s => { const T = window.LiaisonT; const r = T ? T.traduire(s) : null; return r == null ? s : r; };
-const LOCD = () => ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT', es: 'es-ES' }[LANGUE_PAGE]);
+const LOCD = () => ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT', es: 'es-ES', de: 'de-DE', pt: 'pt-BR', nl: 'nl-NL' }[LANGUE_PAGE]);
 function jourDe(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
   if (!m) return null;
@@ -3386,7 +3392,10 @@ function quandDit(s) {
     fr: ['ce soir', 'demain', 'hier', 'dans ' + k + ' jours', 'il y a ' + k + ' jours'],
     en: ['tonight', 'tomorrow', 'yesterday', 'in ' + k + ' days', k + ' days ago'],
     it: ['stasera', 'domani', 'ieri', 'tra ' + k + ' giorni', k + ' giorni fa'],
-    es: ['esta noche', 'mañana', 'ayer', 'en ' + k + ' días', 'hace ' + k + ' días']
+    es: ['esta noche', 'mañana', 'ayer', 'en ' + k + ' días', 'hace ' + k + ' días'],
+    de: ['heute Abend', 'morgen', 'gestern', 'in ' + k + ' Tagen', 'vor ' + k + ' Tagen'],
+    pt: ['hoje à noite', 'amanhã', 'ontem', 'em ' + k + ' dias', 'há ' + k + ' dias'],
+    nl: ['vanavond', 'morgen', 'gisteren', 'over ' + k + ' dagen', k + ' dagen geleden']
   }[LANGUE_PAGE];
   const court = n === 0 ? M[0] : n === 1 ? M[1] : n === -1 ? M[2] : n > 1 ? M[3] : M[4];
   return {
@@ -5098,7 +5107,7 @@ function aaReleve(k) {
   if (!k.depuis) return '';
   const d = new Date(k.depuis);
   const quand = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
-              + ({ fr: ' à ', en: ' at ', it: ' alle ', es: ' a las ' }[LANGUE_PAGE])
+              + ({ fr: ' à ', en: ' at ', it: ' alle ', es: ' a las ', de: ' um ', pt: ' às ', nl: ' om ' }[LANGUE_PAGE])
               + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   /* La phrase dit TOUJOURS ou en est la garde. « Gardé sur cet
      ordinateur » est la confirmation qu'on peut fermer l'app sans
@@ -5315,7 +5324,7 @@ window.liaison.on('app', () => renderApps());
   if (C.libraryCount != null) LIB.n = C.libraryCount;
   libRendre();
   renderLic(C.license);
-  $('#optLangue').value = ['fr', 'en', 'it', 'es'].includes(C.config.langue) ? C.config.langue : 'auto';
+  $('#optLangue').value = ['fr', 'en', 'it', 'es', 'de', 'pt', 'nl'].includes(C.config.langue) ? C.config.langue : 'auto';
   $('#optNow').checked = C.config.guestNow !== false;
   $('#optLocal').checked = C.config.guestMode === 'local';
   $('#optCool').value = C.config.guestCooldown != null ? C.config.guestCooldown : 90;
@@ -5474,7 +5483,10 @@ function cliCote(side) {
     fr: ['Ce qu\'il ne veut surtout pas entendre, une ligne par titre : ', 'Colle sa liste, une ligne par titre : ', '… ou un lien de playlist Spotify, ou un export CSV'],
     en: ['What they really don\'t want to hear, one track per line: ', 'Paste their list, one track per line: ', '… or a Spotify playlist link, or a CSV export'],
     it: ['Quello che non vuole proprio sentire, un titolo per riga: ', 'Incolla la sua lista, un titolo per riga: ', '… oppure un link a una playlist Spotify, o un export CSV'],
-    es: ['Lo que no quiere oír de ninguna manera, un tema por línea: ', 'Pega su lista, un tema por línea: ', '… o un enlace a una playlist de Spotify, o un export CSV']
+    es: ['Lo que no quiere oír de ninguna manera, un tema por línea: ', 'Pega su lista, un tema por línea: ', '… o un enlace a una playlist de Spotify, o un export CSV'],
+    de: ['Was auf keinen Fall laufen soll, ein Titel pro Zeile: ', 'Liste einfügen, ein Titel pro Zeile: ', '… oder ein Link zu einer Spotify-Playlist, oder ein CSV-Export'],
+    pt: ['O que ele não quer ouvir de jeito nenhum, uma música por linha: ', 'Cole a lista dele, uma música por linha: ', '… ou o link de uma playlist do Spotify, ou uma exportação CSV'],
+    nl: ['Wat ze echt niet willen horen, één nummer per regel: ', 'Plak de lijst, één nummer per regel: ', '… of een link naar een Spotify-playlist, of een CSV-export']
   }[LANGUE_PAGE];
   $('#cliBox').placeholder = CLI.side === 'banned'
     ? EX[0] + 'Rick Astley - Never Gonna Give You Up' : EX[1] + 'Daft Punk - Get Lucky\n' + EX[2];

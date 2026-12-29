@@ -100,3 +100,43 @@ jobs:
           echo "Les essais de rendu ont tourne avec Chromium ET les polices du depot."
           echo "Un contraste mesure ici vaut ce qu'il annonce."
           echo "Reference : 552 controles attendus, contre 381 sans navigateur."
+
+  # ------------------------------------------------------------
+  #  L'APPLICATION, OUVERTE POUR DE VRAI (build/essai-reel.js).
+  #
+  #  Les essais ci-dessus dessinent les ecrans et appellent les
+  #  modules. Ici, Electron demarre sur un profil neuf avec une base
+  #  Serato et de l'audio : bibliotheque, propositions, SOS, invites,
+  #  sept langues, relance. Quatre machines, dont un vrai Mac Intel.
+  # ------------------------------------------------------------
+  reel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, windows-2022, macos-latest, macos-15-intel]
+    name: application (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save playwright@1
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Ouvrir Liaison comme un DJ
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} node build/essai-reel.js
+        env:
+          CAPTURES: captures
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: captures-${{ matrix.os }}
+          path: captures/
+          if-no-files-found: ignore

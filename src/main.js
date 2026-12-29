@@ -71,7 +71,7 @@ const DEFAULTS = {
      Aucun envoi dans les deux cas — la valeur par defaut est le
      silence. */
   rapportPannes: undefined,
-  /* 'auto' suit la langue du systeme ; 'fr', 'en', 'it' ou 'es' la forcent. */
+  /* 'auto' suit la langue du systeme ; fr, en, it, es, de, pt ou nl la forcent. */
   langue: 'auto',
   libraryMode: null, libraryPath: null,
   /* les dossiers que le DJ a montres du doigt : des sources EN PLUS */
@@ -239,7 +239,10 @@ function direBonneSoiree() {
     const M = { fr: ['titres', 'enchaînement Liaison', 'enchaînements Liaison', 'Ta carte de soirée est prête', 'Belle soirée.'],
       en: ['tracks', 'Liaison transition', 'Liaison transitions', 'Your night card is ready', 'Great night.'],
       it: ['brani', 'passaggio Liaison', 'passaggi Liaison', 'La tua card della serata è pronta', 'Bella serata.'],
-      es: ['temas', 'mezcla de Liaison', 'mezclas de Liaison', 'Tu tarjeta de la noche está lista', 'Gran noche.'] }[langue()];
+      es: ['temas', 'mezcla de Liaison', 'mezclas de Liaison', 'Tu tarjeta de la noche está lista', 'Gran noche.'],
+      de: ['Tracks', 'Übergang mit Liaison', 'Übergänge mit Liaison', 'Deine Abendkarte ist fertig', 'Schöner Abend.'],
+      pt: ['músicas', 'transição com o Liaison', 'transições com o Liaison', 'Seu cartão da festa está pronto', 'Bela festa.'],
+      nl: ['tracks', 'overgang met Liaison', 'overgangen met Liaison', 'Je avondkaart is klaar', 'Mooie avond.'] }[langue()];
     const bouts = [p.length + ' ' + M[0], duree];
     if (prisCeSoir > 0 && serieSoiree === s.id) bouts.push(prisCeSoir + ' ' + M[prisCeSoir > 1 ? 2 : 1]);
     /* CARTE 1.10 : la carte de soiree est le geste suivant. Un clic sur
@@ -516,6 +519,13 @@ const feat = () => (license ? license.features() : TIERS.trial);
 function loadConfig() {
   const lu = ecrire.lireJSON(CFG(), null);
   if (lu && typeof lu === 'object') config = Object.assign({}, DEFAULTS, lu);
+  /* Le tout premier lancement : le contexte part du pays de
+     l'ordinateur, pas de la France pour tout le monde (src/pays.js). */
+  else if (!lu) {
+    let region = '';
+    try { region = (app.getLocaleCountryCode && app.getLocaleCountryCode()) || ''; } catch (e) {}
+    config.pack = require('./pays').paysDeDepart(region, langue()) + '-club';
+  }
   /* Les versions d'avant ecrivaient les filtres d'instant dans le
      fichier. Un DJ qui met Liaison a jour ne doit pas demarrer avec
      un filtre pose il y a trois semaines et qu'il a oublie. */
@@ -630,7 +640,7 @@ try {
    (?lang=en) et se traduisent elles-memes (ui/i18n.js) ; ce qui est
    natif — menus, barre de menus, boites de dialogue — passe par tr().
    ============================================================ */
-const LANGUES = ['fr', 'en', 'it', 'es'];
+const LANGUES = ['fr', 'en', 'it', 'es', 'de', 'pt', 'nl'];
 function langue() {
   const c = config && config.langue;
   if (LANGUES.includes(c)) return c;
@@ -3412,7 +3422,7 @@ ipcMain.handle('qr:affiche', async () => {
     const pdf = await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { marginType: 'none' } });
     const r = await dialog.showSaveDialog({
       title: 'Enregistrer l\'affiche',
-      defaultPath: path.join(app.getPath('documents'), ({ fr: 'Liaison - demandes', en: 'Liaison - song requests', it: 'Liaison - richieste', es: 'Liaison - peticiones' }[l]) + '.pdf'),
+      defaultPath: path.join(app.getPath('documents'), ({ fr: 'Liaison - demandes', en: 'Liaison - song requests', it: 'Liaison - richieste', es: 'Liaison - peticiones', de: 'Liaison - Musikwünsche', pt: 'Liaison - pedidos', nl: 'Liaison - verzoekjes' }[l]) + '.pdf'),
       filters: [{ name: 'PDF', extensions: ['pdf'] }]
     });
     if (r.canceled || !r.filePath) return { ok: false, annule: true };
@@ -4199,7 +4209,10 @@ function refreshTray() {
       { label: 'Français', type: 'radio', checked: config.langue === 'fr', click: () => choisirLangue('fr') },
       { label: 'English', type: 'radio', checked: config.langue === 'en', click: () => choisirLangue('en') },
       { label: 'Italiano', type: 'radio', checked: config.langue === 'it', click: () => choisirLangue('it') },
-      { label: 'Español', type: 'radio', checked: config.langue === 'es', click: () => choisirLangue('es') }
+      { label: 'Español', type: 'radio', checked: config.langue === 'es', click: () => choisirLangue('es') },
+      { label: 'Deutsch', type: 'radio', checked: config.langue === 'de', click: () => choisirLangue('de') },
+      { label: 'Português', type: 'radio', checked: config.langue === 'pt', click: () => choisirLangue('pt') },
+      { label: 'Nederlands', type: 'radio', checked: config.langue === 'nl', click: () => choisirLangue('nl') }
     ] },
     { type: 'separator' },
     { label: 'Relire la bibliothèque', click: () => autoImport(activeApp && activeApp.librarySource).catch(e => console.warn('import :', e && e.message)) },

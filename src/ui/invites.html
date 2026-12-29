@@ -193,11 +193,11 @@ h1{font-family:var(--d);font-weight:400;font-size:clamp(30px,9vw,42px);line-heig
 'use strict';
 
 /* ============================================================
-   LES MOTS, selon la langue du telephone : francais, italien,
-   espagnol, anglais pour tous les autres.
+   LES MOTS, selon la langue du telephone : sept langues,
+   anglais pour toutes les autres.
    ============================================================ */
 var LG = String((navigator.languages && navigator.languages[0]) || navigator.language || 'fr').slice(0, 2).toLowerCase();
-if (!/^(fr|it|es)$/.test(LG)) LG = 'en';
+if (!/^(fr|it|es|de|pt|nl)$/.test(LG)) LG = 'en';
 var MOTS = { en: {
   titre: 'Request a song', sous: 'Pick a track: if it fits the moment, the DJ plays it.',
   place: 'Song or artist…', direct: 'Live', attente: 'Connecting…', horsLigne: 'DJ offline', ferme: 'Closed',
@@ -274,6 +274,63 @@ var MOTS = { en: {
   hors1: 'El DJ no está conectado ahora mismo', hors2: 'Tu petición saldrá en cuanto vuelva.',
   reseau: 'Conexión perdida: revisa tu Wi-Fi o tus datos.', joueToast: function (t) { return '«' + t + '» está sonando: ¡lo pediste tú! 🎉'; },
   lien: 'Liaison: el asistente del DJ', demandes: function (n) { return n > 1 ? n + ' peticiones' : '1 petición'; }
+}, de: {
+  titre: 'Wünsch dir einen Song', sous: 'Wähl einen Titel: Wenn er gerade passt, spielt ihn der DJ.',
+  place: 'Titel oder Künstler…', direct: 'Live', attente: 'Verbindung…', horsLigne: 'DJ offline', ferme: 'Geschlossen',
+  encours: 'Läuft gerade', demander: 'Wünschen', envoye: 'Gesendet', plus: '+1',
+  tel: function (q) { return '„' + q + '“ so wünschen'; }, telSous: 'Nicht in der Bibliothek des DJs, er sieht es trotzdem',
+  info: 'Tippe 2 Buchstaben: Titel, Künstler oder beides.', aucun: 'Nichts Ähnliches in der Bibliothek des DJs.',
+  charge: 'Bibliothek des DJs wird geladen…', nb: function (n) { return n.toLocaleString('de-DE') + ' Tracks im Koffer des DJs'; },
+  ok: 'Gesendet! Der DJ sieht es.', okPlus: 'Gezählt. Je mehr Wünsche, desto weiter oben.',
+  deja: 'Schon gewünscht: Es steht auf der Liste.', attendre: 'Noch einen Moment bis zum nächsten.',
+  quota: function (m) { return 'Deine ' + m + ' Wünsche sind aufgebraucht. Lass den anderen auch etwas!'; },
+  reste: function (n) { return 'Heute noch ' + n + (n > 1 ? ' Wünsche' : ' Wunsch'); },
+  prochaine: function (s) { return 'Nächster in ' + s; }, pret: 'Bereit für den nächsten',
+  mes: 'Deine Wünsche', attenteS: 'Wartet', joue: 'Gespielt ✓', manque: 'Notiert',
+  top: 'Am meisten gewünscht', personne: 'Noch kein Wunsch: Mach den Anfang.',
+  regles: function (c, m) { return 'Ein Wunsch nach dem anderen, dann ' + c + ' s warten · ' + m + ' pro Person am Abend.'; },
+  ferme1: 'Es werden keine Wünsche mehr angenommen', ferme2: 'Der Abend ist vorbei. Schön, dass du da warst!',
+  hors1: 'Der DJ ist gerade nicht verbunden', hors2: 'Dein Wunsch geht raus, sobald er zurück ist.',
+  reseau: 'Verbindung weg: Prüf dein WLAN oder deine Daten.', joueToast: function (t) { return '„' + t + '“ läuft: Das war dein Wunsch! 🎉'; },
+  lien: 'Liaison: der Assistent des DJs', demandes: function (n) { return n > 1 ? n + ' Wünsche' : '1 Wunsch'; }
+}, pt: {
+  titre: 'Peça sua música', sous: 'Escolha uma música: se combinar com o momento, o DJ toca.',
+  place: 'Música ou artista…', direct: 'Ao vivo', attente: 'Conectando…', horsLigne: 'DJ offline', ferme: 'Fechado',
+  encours: 'Tocando agora', demander: 'Pedir', envoye: 'Enviado', plus: '+1',
+  tel: function (q) { return 'Pedir “' + q + '” assim mesmo'; }, telSous: 'Não está na biblioteca do DJ, mas ele vai ver',
+  info: 'Digite 2 letras: música, artista ou os dois.', aucun: 'Nada parecido na biblioteca do DJ.',
+  charge: 'Carregando a biblioteca do DJ…', nb: function (n) { return n.toLocaleString('pt-BR') + ' músicas na mala do DJ'; },
+  ok: 'Enviado! O DJ está vendo.', okPlus: 'Contado. Quanto mais pedidos, mais ela sobe.',
+  deja: 'Você já pediu essa: está na lista.', attendre: 'Só um instante antes do próximo.',
+  quota: function (m) { return 'Você usou seus ' + m + ' pedidos. Deixe um pouco para os outros!'; },
+  reste: function (n) { return n + (n > 1 ? ' pedidos restantes' : ' pedido restante') + ' hoje'; },
+  prochaine: function (s) { return 'Próximo em ' + s; }, pret: 'Pronto para o próximo',
+  mes: 'Seus pedidos', attenteS: 'Na fila', joue: 'Tocou ✓', manque: 'Anotado',
+  top: 'Mais pedidas', personne: 'Ninguém pediu ainda: comece você.',
+  regles: function (c, m) { return 'Um pedido por vez, depois ' + c + ' s de espera · ' + m + ' por pessoa na festa.'; },
+  ferme1: 'Os pedidos estão fechados', ferme2: 'A festa acabou. Obrigado por vir!',
+  hors1: 'O DJ não está conectado agora', hors2: 'Seu pedido sai assim que ele voltar.',
+  reseau: 'Conexão perdida: confira o Wi-Fi ou os dados.', joueToast: function (t) { return '“' + t + '” está tocando: foi você que pediu! 🎉'; },
+  lien: 'Liaison: o assistente do DJ', demandes: function (n) { return n > 1 ? n + ' pedidos' : '1 pedido'; }
+}, nl: {
+  titre: 'Vraag je nummer aan', sous: 'Kies een nummer: past het bij het moment, dan draait de dj het.',
+  place: 'Nummer of artiest…', direct: 'Live', attente: 'Verbinden…', horsLigne: 'Dj offline', ferme: 'Gesloten',
+  encours: 'Nu te horen', demander: 'Aanvragen', envoye: 'Verstuurd', plus: '+1',
+  tel: function (q) { return '“' + q + '” zo aanvragen'; }, telSous: 'Niet in de bibliotheek van de dj, maar die ziet het toch',
+  info: 'Typ 2 letters: nummer, artiest of allebei.', aucun: 'Niets vergelijkbaars in de bibliotheek van de dj.',
+  charge: 'Bibliotheek van de dj laden…', nb: function (n) { return n.toLocaleString('nl-NL') + ' tracks in de koffer van de dj'; },
+  ok: 'Verstuurd! De dj ziet het.', okPlus: 'Geteld. Hoe meer verzoekjes, hoe hoger het komt.',
+  deja: 'Al aangevraagd: het staat op de lijst.', attendre: 'Nog even wachten tot je volgende.',
+  quota: function (m) { return 'Je ' + m + ' verzoekjes zijn op. Laat ook wat over voor de anderen!'; },
+  reste: function (n) { return 'Nog ' + n + (n > 1 ? ' verzoekjes' : ' verzoekje') + ' vanavond'; },
+  prochaine: function (s) { return 'Volgende over ' + s; }, pret: 'Klaar voor de volgende',
+  mes: 'Je verzoekjes', attenteS: 'In de wacht', joue: 'Gedraaid ✓', manque: 'Genoteerd',
+  top: 'Meest gevraagd', personne: 'Nog niemand heeft iets gevraagd: begin jij.',
+  regles: function (c, m) { return 'Eén verzoekje tegelijk, dan ' + c + ' s wachten · ' + m + ' per persoon voor de avond.'; },
+  ferme1: 'Verzoekjes zijn gesloten', ferme2: 'De avond is voorbij. Fijn dat je er was!',
+  hors1: 'De dj is nu niet verbonden', hors2: 'Je verzoekje gaat weg zodra die terug is.',
+  reseau: 'Verbinding weg: controleer je wifi of data.', joueToast: function (t) { return '“' + t + '” draait: dat was jouw verzoekje! 🎉'; },
+  lien: 'Liaison: de assistent van de dj', demandes: function (n) { return n > 1 ? n + ' verzoekjes' : '1 verzoekje'; }
 } };
 var M = MOTS[LG];
 document.documentElement.lang = LG;
@@ -345,7 +402,7 @@ $('info').textContent = M.info;
 $('sous').textContent = M.sous;
 $('topL').textContent = M.top;
 $('mesL').textContent = M.mes;
-$('vider').setAttribute('aria-label', { fr: 'Effacer', en: 'Clear', it: 'Cancella', es: 'Borrar' }[LG]);
+$('vider').setAttribute('aria-label', { fr: 'Effacer', en: 'Clear', it: 'Cancella', es: 'Borrar', de: 'Löschen', pt: 'Limpar', nl: 'Wissen' }[LG]);
 
 /* ============================================================
    L'ETAT DE LA SOIREE — publie par l'application du DJ.

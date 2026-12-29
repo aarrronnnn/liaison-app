@@ -96,11 +96,11 @@
 
   /* Une langue sans phrase a elle retombe sur l'anglais : mieux vaut
      une ligne en anglais qu'une ligne en francais pour un DJ espagnol. */
-  const LOCALES = { en: 'en-GB', it: 'it-IT', es: 'es-ES' };
+  const LOCALES = { en: 'en-GB', it: 'it-IT', es: 'es-ES', de: 'de-DE', pt: 'pt-BR', nl: 'nl-NL' };
   function creer(DICO, langue, secours) {
     langue = langue || 'en';
     const D = fabriquer(secours ? Object.assign({}, secours, DICO) : DICO);
-    /* L'italien et l'espagnol ecrivent les nombres comme le francais. */
+    /* Hors anglais, la virgule decimale reste une virgule. */
     const nombre = langue === 'en' ? nombreEn : (x => String(x));
     /* « {0} bran[o|i] » : singulier si la premiere valeur vaut 1. */
     const accorder = (v, valeurs) => v.indexOf('[') < 0 ? v : v.replace(/\[([^\]|]*)\|([^\]|]*)\]/g, (x, un, plus) => {
@@ -181,7 +181,7 @@
     /* Quelques abreviations trop courtes pour un motif. */
     const REGLES = langue !== 'en' ? [
       [/^É ?(\d[\d\s–-]*)$/, 'E $1'],
-      [/^(\d+) j$/, langue === 'it' ? '$1 g' : '$1 d']
+      [/^(\d+) j$/, langue === 'it' ? '$1 g' : langue === 'de' ? '$1 T.' : '$1 d']
     ] : [
       [/^É ?(\d[\d\s–-]*)$/, 'E $1'],
       [/^(\d+) j$/, '$1 d'],

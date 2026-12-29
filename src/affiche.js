@@ -15,7 +15,13 @@ function htmlAffiche(o) {
     it: { h: 'Chiedi il tuo brano', s: 'Inquadra con la fotocamera, scegli un titolo, il DJ lo vede.', p: 'Senza app, senza account.',
           c: 'Chiedi<br>il tuo brano', local: 'Prima collegati al Wi-Fi del locale.' },
     es: { h: 'Pide tu tema', s: 'Escanea con la cámara, elige un título, el DJ lo ve.', p: 'Sin app, sin cuenta.',
-          c: 'Pide<br>tu tema', local: 'Conéctate primero al Wi-Fi del local.' }
+          c: 'Pide<br>tu tema', local: 'Conéctate primero al Wi-Fi del local.' },
+    de: { h: 'Wünsch dir einen Song', s: 'Mit der Handykamera scannen, Song wählen, der DJ sieht ihn.', p: 'Ohne App, ohne Konto.',
+          c: 'Wünsch dir<br>einen Song', local: 'Zuerst mit dem WLAN vor Ort verbinden.' },
+    pt: { h: 'Peça sua música', s: 'Aponte a câmera, escolha uma música, o DJ vê.', p: 'Sem app, sem conta.',
+          c: 'Peça<br>sua música', local: 'Conecte-se primeiro ao Wi-Fi do local.' },
+    nl: { h: 'Vraag je nummer aan', s: 'Scan met je camera, kies een nummer, de dj ziet het.', p: 'Zonder app, zonder account.',
+          c: 'Vraag<br>je nummer aan', local: 'Verbind eerst met de wifi van de zaal.' }
   };
   const T = MOTS[o.lang] || MOTS[o.en ? 'en' : 'fr'];
   const marque = '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M3.4 3.4 10 12l-6.6 8.6" stroke="#1F35D8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.6 3.4 14 12l6.6 8.6" stroke="#E8402A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="#141518"/></svg>';

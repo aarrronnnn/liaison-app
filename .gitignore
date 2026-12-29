@@ -16,3 +16,4 @@ web/
 
 # macOS
 .DS_Store
+captures/

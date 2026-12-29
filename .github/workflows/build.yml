@@ -222,6 +222,18 @@ jobs:
           fi
           hdiutil detach "$POINT" -quiet || true
 
+      # Le paquet, ouvert comme chez le DJ (build/essai-paquet.js) : il
+      # demarre, il tient, il lit une base Serato et analyse l'audio.
+      # Le paquet Intel tourne ici par Rosetta quand elle est la.
+      - name: Ouvrir l'application empaquetee
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then B="dist/win-unpacked/Liaison.exe"
+          else B=$(ls -d dist/mac*/Liaison.app/Contents/MacOS/Liaison | head -1); fi
+          if [ "${{ matrix.nom }}" = "mac-x64" ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            echo "::warning::Rosetta absente : paquet Intel non ouvert (voir l'essai macos-15-intel)"; exit 0; fi
+          node build/essai-paquet.js "$B"
+
       - uses: actions/upload-artifact@v6
         with:
           name: liaison-${{ matrix.nom }}
@@ -267,9 +279,10 @@ jobs:
             dist/*.exe
           name: Liaison ${{ github.ref_name }}
           body: |
-            - Mettre un titre de côté : le signet le garde pour plus tard, et il s'allume quand il se cale sur ce qui tourne.
-            - Mes valeurs sûres : choisis ta playlist de secours dans les réglages, SOS y pioche d'abord.
-            - « De loin » affiche aussi les titres de côté qui se calent maintenant.
+            - Liaison parle maintenant allemand, portugais et néerlandais, en plus du français, de l'anglais, de l'italien et de l'espagnol. La page des invités, l'affiche et la carte de soirée aussi.
+            - Au premier lancement, le contexte part du pays de ton ordinateur, et plus de la France pour tout le monde.
+
+            New: Liaison now speaks German, Portuguese and Dutch, and starts from your own country's music.
 
             **macOS** : première ouverture dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ». Une seule fois.
             **Windows** : « Informations complémentaires », puis « Exécuter quand même ».

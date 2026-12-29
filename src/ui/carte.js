@@ -42,7 +42,19 @@
     es: { debrief: 'BALANCE', musique: 'DE MÚSICA', morceaux: 'TEMAS', pic: 'PICO DE ENERGÍA', courbe: 'LA CURVA DE LA NOCHE',
           attendu: 'prevista', demandes: 'PETICIONES PINCHADAS', harmonie: 'ARMONÍA', bpm: 'BPM MEDIANO', artistes: 'ARTISTAS',
           meilleur: 'MEJOR MEZCLA', meilleurs: 'MEJORES MEZCLAS', par: 'por', soiree: 'Mi noche', ecart: 'de diferencia',
-          pied: 'balance de Liaison' }
+          pied: 'balance de Liaison' },
+    de: { debrief: 'AUSWERTUNG', musique: 'MUSIK', morceaux: 'TRACKS', pic: 'ENERGIE-HÖHEPUNKT', courbe: 'DIE KURVE DER NACHT',
+          attendu: 'erwartet', demandes: 'GESPIELTE WÜNSCHE', harmonie: 'HARMONIE', bpm: 'MITTLERE BPM', artistes: 'KÜNSTLER',
+          meilleur: 'BESTER ÜBERGANG', meilleurs: 'BESTE ÜBERGÄNGE', par: 'von', soiree: 'Mein Abend', ecart: 'Abstand',
+          pied: 'Auswertung von Liaison' },
+    pt: { debrief: 'BALANÇO', musique: 'DE MÚSICA', morceaux: 'MÚSICAS', pic: 'PICO DE ENERGIA', courbe: 'A CURVA DA NOITE',
+          attendu: 'prevista', demandes: 'PEDIDOS TOCADOS', harmonie: 'HARMONIA', bpm: 'BPM MEDIANO', artistes: 'ARTISTAS',
+          meilleur: 'MELHOR TRANSIÇÃO', meilleurs: 'MELHORES TRANSIÇÕES', par: 'por', soiree: 'Minha festa', ecart: 'de diferença',
+          pied: 'balanço do Liaison' },
+    nl: { debrief: 'TERUGBLIK', musique: 'MUZIEK', morceaux: 'TRACKS', pic: 'ENERGIEPIEK', courbe: 'DE CURVE VAN DE NACHT',
+          attendu: 'verwacht', demandes: 'GEDRAAIDE VERZOEKJES', harmonie: 'HARMONIE', bpm: 'MEDIAAN BPM', artistes: 'ARTIESTEN',
+          meilleur: 'BESTE OVERGANG', meilleurs: 'BESTE OVERGANGEN', par: 'door', soiree: 'Mijn avond', ecart: 'verschil',
+          pied: 'terugblik van Liaison' }
   };
 
   /* Les polices de l'app doivent etre chargees AVANT de dessiner : un
