@@ -1442,7 +1442,7 @@ function ensureStructure(track, priorite) {
       /* Un abandon volontaire — le morceau n'est plus propose — n'est
          pas une panne : le compter ferait crier l'app un soir ou le
          DJ enchaine vite. */
-      if (!/abandonnee/.test(msg)) {
+      if (!/abandonn[eé]e/.test(msg)) {
         structSante.rates++;
         structSante.derniereErreur = msg.slice(0, 200);
         annoncerPanneStructure();

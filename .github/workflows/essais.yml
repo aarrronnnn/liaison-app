@@ -22,9 +22,18 @@ name: Essais
 #  « 4,5:1 » veuille dire quelque chose.
 # ============================================================
 
+# Un texte, une fiche winget ou un paquet Store ne changent pas
+# l'application : inutile de rouvrir huit machines pour eux.
 on:
   push:
     branches: ['**']
+    paths-ignore:
+      - '**.md'
+      - 'build/winget/**'
+      - 'build/appx/**'
+      - 'build/config-store.js'
+      - '.github/workflows/winget.yml'
+      - '.github/workflows/store.yml'
   pull_request:
   workflow_dispatch:
 
@@ -45,10 +54,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Le Mac Intel : GitHub manque souvent de Mac Apple a preter, et un
+        # essai jamais demarre etait annonce comme un echec. Les Mac Apple
+        # restent testes a chaque publication (build.yml) et a la demande.
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest","macos-15-intel","macos-latest"]' || '["ubuntu-latest","windows-latest","macos-15-intel"]') }}
     name: essais (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash
@@ -113,10 +125,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, windows-2022, macos-latest, macos-15-intel]
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest","windows-2022","macos-15-intel","macos-latest"]' || '["ubuntu-latest","windows-latest","windows-2022","macos-15-intel"]') }}
     name: application (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash

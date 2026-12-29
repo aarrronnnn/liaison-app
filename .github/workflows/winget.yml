@@ -11,9 +11,28 @@ permissions:
 jobs:
   winget:
     runs-on: windows-2025
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - name: Valider et installer
+      # Si l'installateur attend quelqu'un, on veut savoir quoi : les
+      # programmes en cours, leur ligne de commande et leur fenetre.
+      - name: L'installateur seul, sans fenetre
+        shell: pwsh
+        run: |
+          $u = (Select-String -Path build/winget/*installer.yaml -Pattern 'InstallerUrl: (.*)').Matches[0].Groups[1].Value
+          Invoke-WebRequest $u -OutFile $env:TEMP\Setup.exe
+          $p = Start-Process $env:TEMP\Setup.exe -ArgumentList '/S' -PassThru
+          $t = Get-Date
+          if ($p.WaitForExit(120000)) { Write-Host "code $($p.ExitCode) en $(((Get-Date)-$t).TotalSeconds) s" } else { Write-Host 'BLOQUE' }
+          Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'Setup|Liaison|tasklist|taskkill|find|cmd|Un_|old-un|powershell' } | Format-Table ProcessId,ParentProcessId,Name,CommandLine -Wrap | Out-String -Width 220
+          Get-Process | Where-Object MainWindowTitle | Format-Table Id,ProcessName,MainWindowTitle
+          Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName -like 'Liaison*' | Format-List PSChildName,DisplayName,DisplayVersion,Publisher,QuietUninstallString
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; exit 1 }
+          $d = Get-ChildItem "$env:LOCALAPPDATA\Programs\liaison*" -Recurse -Filter 'Uninstall*.exe' | Select-Object -First 1
+          Start-Process $d.FullName -ArgumentList '/S' -Wait
+          Start-Sleep 8
+      - name: Valider et installer avec winget
+        if: always()
         shell: pwsh
         run: |
           Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
@@ -22,10 +41,11 @@ jobs:
           winget settings --enable LocalManifestFiles
           winget validate --manifest build/winget
           if ($LASTEXITCODE -ne 0) { Write-Host "validate : $LASTEXITCODE"; exit 1 }
-          winget install --manifest build/winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity
-          Write-Host "install : $LASTEXITCODE"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          Start-Sleep 5
+          $p = Start-Process winget -ArgumentList 'install --manifest build/winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --verbose-logs' -NoNewWindow -PassThru
+          $fini = $p.WaitForExit(180000)
+          if ($fini) { Write-Host "install : $($p.ExitCode)" } else { Write-Host 'BLOQUE' }
+          Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'Setup|Liaison|tasklist|taskkill|find|cmd|winget|WindowsPackage' } | Format-Table ProcessId,ParentProcessId,Name,CommandLine -Wrap | Out-String -Width 220
+          Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir" -Filter *.log | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content -Tail 25
           Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName -like 'Liaison*' | Format-List PSChildName,DisplayName,DisplayVersion,Publisher,QuietUninstallString
-          Get-ChildItem "$env:LOCALAPPDATA\Programs\liaison*" -Recurse -Filter Liaison.exe | Select-Object FullName
-          winget list Liaison --disable-interactivity
+          if (-not $fini) { exit 1 }
+          if ($p.ExitCode -ne 0) { exit 1 }

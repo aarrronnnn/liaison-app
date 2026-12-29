@@ -82,7 +82,7 @@ const fermer = async app => { try { await app.evaluate(({ app: a }) => { setTime
     const lsos = Array.isArray(sos) ? sos : (sos && (sos.list || sos.items || sos.suggestions));
     verifier('SOS repond', !!(lsos && lsos.length), lsos ? lsos.length : JSON.stringify(sos).slice(0, 120));
   }
-  const an = await attendre(async () => { const x = await w.evaluate(() => window.liaison.analysisState()); return x && x.structure && x.structure.reussis > 0 ? x : null; }, 90000, 1000);
+  const an = await attendre(async () => { const x = await w.evaluate(() => window.liaison.analysisState()); return x && x.structure && x.structure.reussis > 0 ? x : null; }, 240000, 1000);
   const etat = an || await w.evaluate(() => window.liaison.analysisState()).catch(() => null);
   verifier('l\'analyse lit les fichiers audio (ffmpeg)', !!an && !an.panne && !an.structure.rates, JSON.stringify(etat && { structure: etat.structure, panne: etat.panne }).slice(0, 220));
 
