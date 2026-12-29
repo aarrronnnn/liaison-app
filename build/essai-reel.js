@@ -65,7 +65,13 @@ const fermer = async app => { try { await app.evaluate(({ app: a }) => { setTime
     const P = require('../src/pays'), attendu = P.paysDeDepart(infos.region, cfg.config.langue === 'auto' ? '' : cfg.config.langue);
     verifier('le contexte part du pays de l\'ordinateur', infos.region ? cfg.config.pack === attendu + '-club' : /-club$/.test(cfg.config.pack), (infos.region || 'inconnu') + ' → ' + cfg.config.pack);
   }
+  /* La demo part toute seule un peu apres l'ouverture. On l'attend avant
+     de l'arreter : coupee trop tot, elle demarrait par-dessus le morceau
+     de l'essai, une fois sur dix, et aucun point de mix n'etait calcule. */
+  const enDemo = () => w.evaluate(() => window.liaison.getConfig()).then(c => !!c.demo);
+  verifier('la demo se lance au premier demarrage', !!(await attendre(enDemo, 20000, 100)));
   await w.evaluate(() => window.liaison.demoArreter()).catch(() => {});
+  verifier('la demo s\'arrete quand on le demande', !!(await attendre(async () => !(await enDemo()), 5000, 100)));
   const trouve = await attendre(async () => { const r = await w.evaluate(() => window.liaison.searchTrack('Titre 7')); return r && r.length ? r : null; }, 15000);
   verifier('la recherche trouve un titre', !!trouve, trouve && trouve.length);
   if (trouve) {

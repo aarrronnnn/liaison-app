@@ -4541,7 +4541,9 @@ app.whenReady().then(async () => {
     openLicence('welcome');
     /* Le widget reste cache tant qu'aucun logiciel de mix ne tourne :
        sans la demo, on refermait l'accueil sans l'avoir jamais vu. */
-    setTimeout(demarrerDemo, 1200);
+    /* Un vrai morceau deja pose entre-temps passe devant : la demo ne
+       demarre jamais par-dessus. */
+    setTimeout(() => { if (!current) demarrerDemo(); }, 1200);
   }
   if (config.autoLibrary) autoImport().then(refreshTray).catch(e => console.warn('import :', e && e.message));
   else if (config.libraryPath) importLibrary(config.libraryMode, config.libraryPath)
