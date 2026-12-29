@@ -224,14 +224,14 @@ jobs:
 
       # Le paquet, ouvert comme chez le DJ (build/essai-paquet.js) : il
       # demarre, il tient, il lit une base Serato et analyse l'audio.
-      # Le paquet Intel tourne ici par Rosetta quand elle est la.
+      # Le paquet Intel s'ouvre plus bas, sur un vrai Mac Intel : par
+      # Rosetta, la premiere traduction depasse la minute et demie.
       - name: Ouvrir l'application empaquetee
+        if: matrix.nom != 'mac-x64'
         shell: bash
         run: |
           if [ "${{ runner.os }}" = "Windows" ]; then B="dist/win-unpacked/Liaison.exe"
           else B=$(ls -d dist/mac*/Liaison.app/Contents/MacOS/Liaison | head -1); fi
-          if [ "${{ matrix.nom }}" = "mac-x64" ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
-            echo "::warning::Rosetta absente : paquet Intel non ouvert (voir l'essai macos-15-intel)"; exit 0; fi
           node build/essai-paquet.js "$B"
 
       - uses: actions/upload-artifact@v6
@@ -242,11 +242,31 @@ jobs:
             dist/*.exe
           if-no-files-found: error
 
-  release:
+  intel:
+    # Le .dmg Intel tel qu'il sera telecharge, ouvert sur un Mac Intel.
     needs: build
+    if: always()
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { name: liaison-mac-x64, path: dist }
+      - name: Ouvrir l'application empaquetee
+        run: |
+          set -e
+          POINT=$(mktemp -d)
+          hdiutil attach -nobrowse -quiet -mountpoint "$POINT" dist/*x64.dmg
+          mkdir -p "$HOME/essai" && cp -R "$POINT/Liaison.app" "$HOME/essai/"
+          hdiutil detach "$POINT" -quiet || true
+          node build/essai-paquet.js "$HOME/essai/Liaison.app/Contents/MacOS/Liaison"
+
+  release:
+    needs: [build, intel]
     # On publie meme si une plateforme a echoue : les autres fichiers
     # ont ete construits et n'ont pas a attendre.
-    if: always()
+    if: always() && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
       contents: write
