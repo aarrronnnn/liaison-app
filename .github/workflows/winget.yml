@@ -41,6 +41,12 @@ jobs:
           winget settings --enable LocalManifestFiles
           winget validate --manifest build/winget
           if ($LASTEXITCODE -ne 0) { Write-Host "validate : $LASTEXITCODE"; exit 1 }
+          # Une fiche locale n'est pas une source de confiance : Windows ouvre
+          # alors sa fenetre « fichier venu d'internet » et attend un clic que
+          # personne ne fera ici. Depuis le depot officiel, winget l'evite.
+          $r = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Associations'
+          New-Item $r -Force | Out-Null
+          Set-ItemProperty $r LowRiskFileTypes '.exe'
           $p = Start-Process winget -ArgumentList 'install --manifest build/winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --verbose-logs' -NoNewWindow -PassThru
           $fini = $p.WaitForExit(180000)
           if ($fini) { Write-Host "install : $($p.ExitCode)" } else { Write-Host 'BLOQUE' }
