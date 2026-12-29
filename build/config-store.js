@@ -7,8 +7,6 @@ b.win.target = [{ target: 'appx', arch: ['x64'] }];
 b.files = b.files.concat(['!node_modules/ffprobe-static/bin/darwin/**', '!node_modules/ffprobe-static/bin/linux/**', '!node_modules/ffprobe-static/bin/win32/ia32/**']);
 b.appx = {
   applicationId: 'Liaison',
-  minVersion: '10.0.17763.0',
-  maxVersionTested: '10.0.22631.0',
   displayName: 'Liaison',
   identityName: process.env.IDENTITE || 'AaronDamy.Liaison',
   publisher: process.env.EDITEUR || 'CN=24D6EEC6-F403-4247-8069-F4A3AAD5F0FC',
