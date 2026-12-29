@@ -34,6 +34,7 @@ on:
       - 'build/config-store.js'
       - '.github/workflows/winget.yml'
       - '.github/workflows/store.yml'
+      - '.github/workflows/repeter.yml'
   pull_request:
   workflow_dispatch:
 

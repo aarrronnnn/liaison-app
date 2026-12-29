@@ -86,6 +86,17 @@ const fermer = async app => { try { await app.evaluate(({ app: a }) => { setTime
   const etat = an || await w.evaluate(() => window.liaison.analysisState()).catch(() => null);
   verifier('l\'analyse lit les fichiers audio (ffmpeg)', !!an && !an.panne && !an.structure.rates, JSON.stringify(etat && { structure: etat.structure, panne: etat.panne }).slice(0, 220));
 
+  /* Rien n'est revenu : qui tourne encore, et depuis quand ? */
+  if (!an) {
+    console.log('  etat complet : ' + JSON.stringify(etat).slice(0, 700));
+    if (process.platform !== 'win32') try {
+      const ps = require('child_process').execSync('ps -axo pid,ppid,etime,time,stat,command', { maxBuffer: 1 << 24 }).toString();
+      console.log(ps.split('\n').filter(l => /ffmpeg|ffprobe|syspolicyd|XprotectService/.test(l)).map(l => '  ' + l.slice(0, 230)).join('\n'));
+      const id = (ps.match(/^\s*(\d+).*ffmpeg-static/m) || [])[1];
+      if (id && process.platform === 'darwin') console.log(require('child_process').execSync('sample ' + id + ' 1 2>/dev/null | head -45').toString());
+    } catch (e) { console.log('  ps : ' + e.message.slice(0, 120)); }
+  }
+
   const ses = await w.evaluate(() => window.liaison.startSession()).catch(e => ({ erreur: e.message }));
   verifier('la session des invites s\'ouvre sans internet', !!(ses && (ses.url || ses.ouvert || ses.ok)), JSON.stringify(ses).slice(0, 90));
   await w.evaluate(() => window.liaison.stopSession()).catch(() => {});

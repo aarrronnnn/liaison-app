@@ -1,0 +1,31 @@
+name: Repeter l'essai reel
+
+# Pour un defaut qui n'arrive qu'une fois sur trois : plusieurs
+# machines neuves, l'application ouverte plusieurs fois sur chacune.
+on:
+  workflow_dispatch:
+    inputs:
+      machine: { description: Machine, default: macos-15-intel }
+
+permissions:
+  contents: read
+
+jobs:
+  repeter:
+    strategy:
+      fail-fast: false
+      matrix: { n: [1, 2, 3, 4] }
+    runs-on: ${{ inputs.machine }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm install --no-save playwright@1
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - shell: bash
+        run: |
+          ko=0
+          for i in 1 2 3; do echo "=== passage $i"; node build/essai-reel.js || ko=1; done
+          exit $ko
