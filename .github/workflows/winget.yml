@@ -1,0 +1,29 @@
+name: Fiche winget
+
+# Verifie la fiche et installe Liaison comme le ferait un utilisateur :
+#   winget install AaronDamy.Liaison
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  winget:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v5
+      - name: Valider et installer
+        shell: pwsh
+        run: |
+          winget --version
+          winget settings --enable LocalManifestFiles
+          winget validate --manifest build/winget
+          if ($LASTEXITCODE -ne 0) { Write-Host "validate : $LASTEXITCODE"; exit 1 }
+          winget install --manifest build/winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity
+          Write-Host "install : $LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Start-Sleep 5
+          Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName -like 'Liaison*' | Format-List PSChildName,DisplayName,DisplayVersion,Publisher,QuietUninstallString
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\liaison*" -Recurse -Filter Liaison.exe | Select-Object FullName
+          winget list Liaison --disable-interactivity
