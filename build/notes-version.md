@@ -1,4 +1,4 @@
-<!-- 1.14.0 -->
+<!-- 1.14.1 -->
 - **La clé de secours** : dans Préparer, un bouton copie les morceaux de la soirée sur une clé, numérotés dans l'ordre. Si l'ordinateur lâche, une platine ou un téléphone prend le relais.
 - **Le message des mariés, collé d'un bloc** : Liaison sépare ce qu'il faut passer de ce qu'il faut éviter, dans sept langues, et retire les heures WhatsApp, les puces et les liens.
 - **Liaison devient gratuite après l'essai**, avec deux propositions par morceau. Avant, elle se taisait.

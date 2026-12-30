@@ -18,10 +18,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Deux files d'attente differentes : le 30 decembre 2026,
-          # macos-latest n'a pas donne de machine de la matinee et les
-          # deux .dmg manquaient a la fois.
-          - os: macos-15
+          # Le 30 decembre 2026, GitHub n'avait aucune machine Apple
+          # Silicon de la journee. Les deux .dmg se fabriquent donc sur
+          # Mac Intel (electron-builder sait croiser) ; l'ouverture sur
+          # puce Apple est un essai a part, « puce », qui n'attend pas.
+          - os: macos-15-intel
             nom: mac-arm64
             args: --mac --arm64
             arch: arm64
@@ -225,7 +226,7 @@ jobs:
       # Le paquet Intel s'ouvre plus bas, sur un vrai Mac Intel : par
       # Rosetta, la premiere traduction depasse la minute et demie.
       - name: Ouvrir l'application empaquetee
-        if: matrix.nom != 'mac-x64'
+        if: matrix.nom == 'windows'
         shell: bash
         run: |
           if [ "${{ runner.os }}" = "Windows" ]; then B="dist/win-unpacked/Liaison.exe"
@@ -256,6 +257,27 @@ jobs:
           set -e
           POINT=$(mktemp -d)
           hdiutil attach -nobrowse -quiet -mountpoint "$POINT" dist/*x64.dmg
+          mkdir -p "$HOME/essai" && cp -R "$POINT/Liaison.app" "$HOME/essai/"
+          hdiutil detach "$POINT" -quiet || true
+          node build/essai-paquet.js "$HOME/essai/Liaison.app/Contents/MacOS/Liaison"
+
+  puce:
+    # Le .dmg Apple Silicon, ouvert sur une puce Apple. Ne bloque pas la sortie.
+    needs: build
+    if: always()
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { name: liaison-mac-arm64, path: dist }
+      - name: Ouvrir l'application empaquetee
+        run: |
+          set -e
+          POINT=$(mktemp -d)
+          hdiutil attach -nobrowse -quiet -mountpoint "$POINT" dist/*arm64.dmg
           mkdir -p "$HOME/essai" && cp -R "$POINT/Liaison.app" "$HOME/essai/"
           hdiutil detach "$POINT" -quiet || true
           node build/essai-paquet.js "$HOME/essai/Liaison.app/Contents/MacOS/Liaison"
