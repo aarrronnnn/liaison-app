@@ -1875,7 +1875,22 @@
  "KARAOKÉ": "KARAOKE",
  "OUTIL DJ": "DJ TOOL",
  "INSTRU": "INSTR.",
- "une décennie": "uma década"
+ "une décennie": "uma década",
+    "Clé de secours": "Pen drive de emergência",
+    "Si l'ordinateur lâche, la soirée continue : les morceaux, copiés dans l'ordre.": "Se o computador travar, a noite continua: as músicas, copiadas em ordem.",
+    "Copier les morceaux": "Copiar as músicas",
+    "Pas assez de place sur cette clé. Libère de l'espace ou choisis-en une autre.": "Sem espaço neste pen drive. Libere espaço ou escolha outro.",
+    "Aucun fichier à copier : ces morceaux sont en streaming ou sur un disque débranché.": "Nenhum arquivo para copiar: estas músicas estão em streaming ou num disco desconectado.",
+    "La copie n'a pas marché. Vérifie que la clé accepte l'écriture.": "A cópia falhou. Verifique se o pen drive aceita gravação.",
+    "{0} morceaux copiés": "{0} músicas copiadas",
+    "{0} morceau copié": "{0} música copiada",
+    "La clé est pleine, la suite manque.": "O pen drive está cheio, falta o resto.",
+    "{0} sans fichier à copier :": "{0} sem arquivo para copiar:",
+    "Triés : {0} à passer, {1} à éviter.": "Separadas: {0} para tocar, {1} para evitar.",
+    "Trop de dossiers du même nom.": "Pastas demais com o mesmo nome.",
+    "Choisis ta clé USB ou un dossier": "Escolha o pen drive ou uma pasta",
+    "{0} titres lus": "{0} músicas lidas",
+    "{0} titre lu": "{0} música lida"
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = PT;
   else r.LIAISON_PT = PT;

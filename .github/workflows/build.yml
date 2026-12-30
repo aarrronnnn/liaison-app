@@ -18,17 +18,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Il n'existe plus de runner macOS Intel : macos-13 a ete
-          # retire en decembre 2025, macos-14 suit en novembre 2026.
-          # Le .dmg x64 se construit donc en croise depuis un runner
-          # Apple Silicon — electron-builder telecharge l'Electron x64
-          # et empaquette ; seule la signature ad hoc reste locale.
-          - os: macos-latest
+          # Deux files d'attente differentes : le 30 decembre 2026,
+          # macos-latest n'a pas donne de machine de la matinee et les
+          # deux .dmg manquaient a la fois.
+          - os: macos-15
             nom: mac-arm64
             args: --mac --arm64
             arch: arm64
             macho: arm64
-          - os: macos-latest
+          - os: macos-15-intel
             nom: mac-x64
             args: --mac --x64
             arch: x64

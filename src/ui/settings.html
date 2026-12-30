@@ -1505,6 +1505,12 @@ ol.moments span{display:block;color:var(--ink2);line-height:1.45;margin-top:1px}
 .pres[hidden],#dbOut[hidden],.rqzone[hidden],.qrbox[hidden]{display:none!important}
 .pexp{margin-left:auto;display:flex;align-items:center;gap:12px}
 .pexp button{padding:7px 12px;font-size:12.5px}
+.climsg .tri{font-style:normal}
+.psecours{display:flex;align-items:center;gap:16px;justify-content:space-between;margin:10px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.psecours b{display:block;font-weight:600;font-size:13px}
+.psecours span{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--ink3);overflow-wrap:anywhere}
+.psecours i{font-style:normal}
+.psecours button{flex:none;padding:7px 12px;font-size:12.5px}
 
 /* --- Les invites --- */
 .qrmini{flex:none;padding:6px!important;border-radius:14px!important;background:#fff!important;border:1px solid var(--line)!important;
@@ -2212,7 +2218,7 @@ button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not
     </div>
     <label for="cliBox" class="vh">À passer — colle la liste, ou un lien de playlist Spotify</label>
     <textarea id="cliBox" rows="4" data-brut
-      placeholder="Colle sa liste, une ligne par titre : Daft Punk - Get Lucky&#10;… ou un lien de playlist Spotify, ou un export CSV"></textarea>
+      placeholder="Colle son message entier, les refus se rangent tout seuls : Daft Punk - Get Lucky&#10;… ou un lien de playlist Spotify, ou un export CSV"></textarea>
     <div class="row">
       <button id="cliAdd">Ajouter à la liste</button>
       <span class="climsg" id="cliMsg" role="status"></span>
@@ -2438,6 +2444,10 @@ button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not
     <div class="clih"><span class="dtt">L'ordre</span><span class="clin" id="pN"></span>
       <span class="pexp"><button class="g" id="pM3u">Exporter en playlist</button>
       <button class="t" id="pTxt">Exporter en texte</button></span></div>
+    <div class="psecours">
+      <div><b>Clé de secours</b><span id="pSecT">Si l'ordinateur lâche, la soirée continue : les morceaux, copiés dans l'ordre.</span></div>
+      <button class="g" id="pSec">Copier les morceaux</button>
+    </div>
     <div class="clil tlist" id="pListe" data-brut></div>
   </div>
   <p class="tips">Beaucoup de soirées se jouent sur des CDJ, sans ordinateur en cabine — et là, le widget ne sert à rien. Liaison construit alors chez toi le vivier que tu aurais joué : un ordre mixable, calé sur la courbe du contexte, qui respecte les listes du client. Tu l'exportes en playlist, ton logiciel l'ouvre, tu la mets sur ta clé.</p>
@@ -4526,6 +4536,29 @@ function minDe(a) { return parseInt(String(a || '0').split(':')[0], 10) || 0; }
 function aHeure(a) { const m = minDe(a), h = Math.floor(m / 60); return h ? h + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; }
 $('#pM3u').onclick = () => exportPrep('m3u8');
 $('#pTxt').onclick = () => exportPrep('txt');
+/* La cle de secours. Le resultat dit d'abord ce qui MANQUE : le
+   decouvrir le soir de la panne serait trop tard. */
+$('#pSec').onclick = async () => {
+  const b = $('#pSec'), T = $('#pSecT');
+  b.disabled = true;
+  let r;
+  try { r = await window.liaison.prepareSecours(); } catch (e) { r = null; }
+  b.disabled = false; b.textContent = 'Copier les morceaux';
+  if (r && r.canceled) return;
+  if (!r || !r.ok) {
+    T.textContent = r && r.raison === 'place' ? 'Pas assez de place sur cette clé. Libère de l\'espace ou choisis-en une autre.'
+      : r && r.raison === 'aucun' ? 'Aucun fichier à copier : ces morceaux sont en streaming ou sur un disque débranché.'
+      : 'La copie n\'a pas marché. Vérifie que la clé accepte l\'écriture.';
+    return;
+  }
+  const m = r.manquants || [];
+  T.innerHTML = '<i>' + r.copies + (r.copies > 1 ? ' morceaux copiés' : ' morceau copié') + '</i>' +
+    (r.plein ? ' <i>La clé est pleine, la suite manque.</i>' : '') +
+    (m.length ? ' <i>' + m.length + (m.length > 1 ? ' sans fichier à copier :' : ' sans fichier à copier :') + '</i> <i data-brut>' +
+      esc(m.slice(0, 4).map(x => x.title).join(', ')) + (m.length > 4 ? '…' : '') + '</i>' : '') +
+    '<br><i data-brut>' + esc(r.dossier) + '</i>';
+};
+window.liaison.on('secours', a => { if (a && a.total) $('#pSec').textContent = a.n + ' / ' + a.total; });
 async function exportPrep(format) {
   const r = await window.liaison.prepareExport({ format: format });
   if (!r || r.canceled) return;
@@ -5466,13 +5499,13 @@ function cliCote(side) {
   /* Un champ de saisie n'est jamais traduit (i18n.js) : son exemple
      est donc ecrit ici dans les deux langues. */
   const EX = {
-    fr: ['Ce qu\'il ne veut surtout pas entendre, une ligne par titre : ', 'Colle sa liste, une ligne par titre : ', '… ou un lien de playlist Spotify, ou un export CSV'],
-    en: ['What they really don\'t want to hear, one track per line: ', 'Paste their list, one track per line: ', '… or a Spotify playlist link, or a CSV export'],
-    it: ['Quello che non vuole proprio sentire, un titolo per riga: ', 'Incolla la sua lista, un titolo per riga: ', '… oppure un link a una playlist Spotify, o un export CSV'],
-    es: ['Lo que no quiere oír de ninguna manera, un tema por línea: ', 'Pega su lista, un tema por línea: ', '… o un enlace a una playlist de Spotify, o un export CSV'],
-    de: ['Was auf keinen Fall laufen soll, ein Titel pro Zeile: ', 'Liste einfügen, ein Titel pro Zeile: ', '… oder ein Link zu einer Spotify-Playlist, oder ein CSV-Export'],
-    pt: ['O que ele não quer ouvir de jeito nenhum, uma música por linha: ', 'Cole a lista dele, uma música por linha: ', '… ou o link de uma playlist do Spotify, ou uma exportação CSV'],
-    nl: ['Wat ze echt niet willen horen, één nummer per regel: ', 'Plak de lijst, één nummer per regel: ', '… of een link naar een Spotify-playlist, of een CSV-export']
+    fr: ['Ce qu\'il ne veut surtout pas entendre, une ligne par titre : ', 'Colle son message entier, les refus se rangent tout seuls : ', '… ou un lien de playlist Spotify, ou un export CSV'],
+    en: ['What they really don\'t want to hear, one track per line: ', 'Paste their whole message, the refusals sort themselves out: ', '… or a Spotify playlist link, or a CSV export'],
+    it: ['Quello che non vuole proprio sentire, un titolo per riga: ', 'Incolla il suo messaggio intero, i rifiuti si sistemano da soli: ', '… oppure un link a una playlist Spotify, o un export CSV'],
+    es: ['Lo que no quiere oír de ninguna manera, un tema por línea: ', 'Pega su mensaje entero, los descartes se separan solos: ', '… o un enlace a una playlist de Spotify, o un export CSV'],
+    de: ['Was auf keinen Fall laufen soll, ein Titel pro Zeile: ', 'Ganze Nachricht einfügen, die No-Gos sortieren sich von selbst: ', '… oder ein Link zu einer Spotify-Playlist, oder ein CSV-Export'],
+    pt: ['O que ele não quer ouvir de jeito nenhum, uma música por linha: ', 'Cole a mensagem inteira, os vetos se separam sozinhos: ', '… ou o link de uma playlist do Spotify, ou uma exportação CSV'],
+    nl: ['Wat ze echt niet willen horen, één nummer per regel: ', 'Plak het hele bericht, de no-go\'s sorteren zichzelf: ', '… of een link naar een Spotify-playlist, of een CSV-export']
   }[LANGUE_PAGE];
   $('#cliBox').placeholder = CLI.side === 'banned'
     ? EX[0] + 'Rick Astley - Never Gonna Give You Up' : EX[1] + 'Daft Punk - Get Lucky\n' + EX[2];
@@ -5491,7 +5524,8 @@ async function cliAdd() {
   if (!r || !r.ok) { $('#cliMsg').innerHTML = '<span class="err">' + esc((r && r.error) || 'Rien de lisible.') + '</span>'; return; }
   box.value = '';
   $('#cliMsg').innerHTML = '<b>' + r.lus + ' titre' + (r.lus > 1 ? 's' : '') + ' lu' + (r.lus > 1 ? 's' : '') + '</b>, ' +
-    r.ajoutes + ' ajouté' + (r.ajoutes > 1 ? 's' : '') + '.';
+    r.ajoutes + ' ajouté' + (r.ajoutes > 1 ? 's' : '') + '.' +
+    (r.passer && r.eviter ? ' <i class="tri">Triés : ' + r.passer + ' à passer, ' + r.eviter + ' à éviter.</i>' : '');
   cliRecharger();
 }
 $('#cliAdd').onclick = cliAdd;

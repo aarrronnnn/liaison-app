@@ -64,6 +64,75 @@ function fromCSV(text) {
   return out.length ? out : null;
 }
 
+/* ---------- le message du client, tel qu'il l'a envoye ----------
+
+   Les maries n'envoient pas un CSV. Ils envoient un message : « A passer
+   absolument : », douze titres, « Surtout pas : », quatre titres, avec
+   des puces, des liens et l'heure de WhatsApp devant chaque ligne. Le
+   DJ recopiait ca a la main, en deux fois. */
+
+const NON = "do not play|don'?t play|dnp|not to play|no[- ]?play|never play|ne (?:pas|jamais) (?:passer|jouer|mettre)|(?:a|à) (?:eviter|éviter|bannir)|(?:surtout|jamais) pas|surtout pas|on ne veut pas|pas envie d'entendre|interdits?|liste noire|black ?list|da evitare|non (?:mettere|suonare|passare)|assolutamente no|vietat[ei]|no (?:poner|pinchar|tocar)|(?:para )?evitar|prohibid[oa]s?|n[aã]o (?:tocar|passar|p[oô]r)|proibid[oa]s?|nicht spielen|auf keinen fall|bitte nicht|no[- ]?gos?|niet (?:draaien|spelen)|zeker niet|verboden|vermijden";
+const OUI = "must[- ]?(?:play|have)s?|please play|to play|play ?list|requests?|(?:a|à) (?:passer|jouer|mettre)(?: absolument)?|absolument|incontournables?|indispensables?|on (?:adore|veut|aime)|nos (?:titres|morceaux|chansons)|da (?:mettere|suonare|passare)|irrinunciabili|assolutamente s[iì]|para (?:poner|pinchar|tocar)|imprescindibles|obrigat[oó]ri[oa]s|unbedingt(?: spielen)?|w[uü]nsche|muss(?: laufen)?|zeker (?:draaien|wel)|verplicht|draaien";
+/* Mots qui peuvent entourer la consigne sans en faire un titre. */
+const HABIT = "(?:les?|la|the|i|il|lo|los|las|die|der|das|de|het|os|as|our|your|nos|notre|liste?|lista|liste des|songs?|tracks?|titres?|morceaux|chansons?|musiques?|music|canzoni|brani|canciones|temas|m[uú]sicas?|lieder|songs|nummers|muziek|please|merci|svp|absolutely|to|:)";
+const SEUL = r => new RegExp('^(?:' + HABIT + '\\s+)*(?:' + r + ')(?:\\s+' + HABIT + ')*\\s*[:!.]*$', 'i');
+const DEDANS = r => new RegExp("(?:^|[\\s('\u2019])(?:" + r + ")(?=$|[\\s:!.,)])", 'i');
+const NON_SEUL = SEUL(NON), OUI_SEUL = SEUL(OUI), NON_DEDANS = DEDANS(NON), OUI_DEDANS = DEDANS(OUI);
+/* « Premiere danse : Perfect - Ed Sheeran » : le moment n'est pas le titre. */
+const MOMENT = /^[^:]{0,40}(?:danse|dance|ballo|baile|tanz|dans\b|entr[ée]e|entrance|entrata|entrada|einzug|intocht|g[âa]teau|cake|torta|tarta|kuchen|taart|bolo|bouquet|cocktail|ap[ée]ro|ceremon|c[ée]r[ée]mon|cerimon|trauung|slow|last song|derni[èe]re chanson|fin de soir)[^:]{0,20}:\s+(?=\S)/i;
+
+function nettoyerLigne(l) {
+  return l
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    /* « [12/08/2026, 21:04] Marie : » et « 12/08/2026, 21:04 - Marie : » */
+    .replace(/^\[?\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4},?\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s*[ap]\.?m\.?)?\]?\s*(?:[-–]\s*)?[^:]{1,40}:\s*/i, '')
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/^\s*(?:\d{1,3}\s*[.)]|[-–—•·*▪◦‣>+]|[\u2600-\u27bf]\ufe0f?|[\ud83c-\ud83e][\udc00-\udfff]\ufe0f?)+\s+/, '')
+    .replace(/\s*[([]?\b\d{1,2}:[0-5]\d\b[)\]]?\s*$/, '')
+    .trim();
+}
+
+/**
+ * Lit un message entier et le range dans les deux listes.
+ * @param {string} text
+ * @param {'wanted'|'banned'} cote ou vont les titres tant qu'aucune consigne n'est lue
+ */
+function parseMessage(text, cote) {
+  const depart = cote === 'banned' ? 'banned' : 'wanted';
+  const raw = String(text || '').trim();
+  const out = { wanted: [], banned: [], consignes: 0 };
+  if (!raw) return out;
+  const csv = /[,;\t]/.test(raw) ? fromCSV(raw) : null;
+  if (csv) { out[depart] = dedupe(csv); return out; }
+
+  let ici = depart;
+  for (const brute of raw.split(/\r?\n/)) {
+    const l = nettoyerLigne(brute);
+    if (!l) continue;
+    const dp = l.indexOf(':');
+    const avant = dp > 0 ? l.slice(0, dp).trim() : '', apres = dp > 0 ? l.slice(dp + 1).trim() : '';
+
+    /* une consigne seule sur sa ligne */
+    if (NON_SEUL.test(l) || (dp > 0 && !apres && NON_DEDANS.test(avant))) { ici = 'banned'; out.consignes++; continue; }
+    if (OUI_SEUL.test(l) || (dp > 0 && !apres && OUI_DEDANS.test(avant))) { ici = 'wanted'; out.consignes++; continue; }
+    /* une consigne suivie de ses titres : « Surtout pas : Macarena, YMCA » */
+    if (dp > 0 && dp < 50 && apres && !/\s[-–—]\s/.test(avant)) {
+      const non = NON_SEUL.test(avant), oui = !non && OUI_SEUL.test(avant);
+      if (non || oui) {
+        ici = non ? 'banned' : 'wanted'; out.consignes++;
+        for (const t of apres.split(/\s*[;,]\s+|\s+\/\s+/)) if (t.trim()) out[ici].push(splitPair(t.trim()));
+        continue;
+      }
+    }
+    /* un intertitre quelconque (« Cocktail : ») : retour a la liste choisie */
+    if (/:$/.test(l)) { ici = depart; continue; }
+    const p = splitPair(l.replace(MOMENT, ''));
+    if (p.title) out[ici].push(p);
+  }
+  out.wanted = dedupe(out.wanted); out.banned = dedupe(out.banned);
+  return out;
+}
+
 /** Transforme un collage quelconque en liste de morceaux. */
 function parseList(text) {
   const raw = String(text || '').trim();
@@ -170,7 +239,13 @@ function resolve(entries, library, match) {
   const matched = [], missing = [];
   for (const e of entries || []) {
     const q = (e.artist ? e.artist + ' ' : '') + e.title;
-    const m = match(q, library, 0.56);
+    let m = match(q, library, 0.56);
+    /* « Perfect by Ed Sheeran » : ce que partagent Shazam et Apple Music.
+       On n'essaie qu'apres un echec : « Stand by Me » est un titre. */
+    if (!m && !e.artist) {
+      const b = e.title.match(/^["“«]?\s*(.+?)\s*["”»]?\s+(?:by|par|von|di|de|door)\s+(.+)$/i);
+      if (b) m = match(b[2] + ' ' + b[1], library, 0.56);
+    }
     if (m) matched.push({ entry: e, track: m.track, score: Math.round(m.score * 100) });
     else missing.push(e);
   }
@@ -196,4 +271,4 @@ function dnaOf(matchedTracks) {
   return dna;
 }
 
-module.exports = { parseList, fromSpotify, resolve, dnaOf, playlistId, splitPair, parseCSV };
+module.exports = { parseList, parseMessage, fromSpotify, resolve, dnaOf, playlistId, splitPair, parseCSV };

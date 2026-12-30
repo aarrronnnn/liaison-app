@@ -1875,7 +1875,22 @@
  "KARAOKÉ": "KARAOKE",
  "OUTIL DJ": "DJ TOOL",
  "INSTRU": "INSTR.",
- "une décennie": "ein Jahrzehnt"
+ "une décennie": "ein Jahrzehnt",
+    "Clé de secours": "Notfall-Stick",
+    "Si l'ordinateur lâche, la soirée continue : les morceaux, copiés dans l'ordre.": "Fällt der Laptop aus, geht der Abend weiter: deine Titel, der Reihe nach kopiert.",
+    "Copier les morceaux": "Titel kopieren",
+    "Pas assez de place sur cette clé. Libère de l'espace ou choisis-en une autre.": "Zu wenig Platz auf diesem Stick. Schaff Platz oder nimm einen anderen.",
+    "Aucun fichier à copier : ces morceaux sont en streaming ou sur un disque débranché.": "Keine Dateien zum Kopieren: Diese Titel laufen per Streaming oder liegen auf einer getrennten Festplatte.",
+    "La copie n'a pas marché. Vérifie que la clé accepte l'écriture.": "Das Kopieren hat nicht geklappt. Prüfe, ob der Stick beschreibbar ist.",
+    "{0} morceaux copiés": "{0} Titel kopiert",
+    "{0} morceau copié": "{0} Titel kopiert",
+    "La clé est pleine, la suite manque.": "Der Stick ist voll, der Rest fehlt.",
+    "{0} sans fichier à copier :": "{0} ohne Datei zum Kopieren:",
+    "Triés : {0} à passer, {1} à éviter.": "Sortiert: {0} zu spielen, {1} zu vermeiden.",
+    "Trop de dossiers du même nom.": "Zu viele Ordner mit demselben Namen.",
+    "Choisis ta clé USB ou un dossier": "Wähle deinen USB-Stick oder einen Ordner",
+    "{0} titres lus": "{0} Titel gelesen",
+    "{0} titre lu": "{0} Titel gelesen"
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = DE;
   else r.LIAISON_DE = DE;

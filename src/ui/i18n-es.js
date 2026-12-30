@@ -2006,7 +2006,20 @@
  "KARAOKÉ": "KARAOKE",
  "OUTIL DJ": "DJ TOOL",
  "INSTRU": "INSTR.",
- "une décennie": "una década"
+ "une décennie": "una década",
+ "Clé de secours": "USB de emergencia",
+ "Si l'ordinateur lâche, la soirée continue : les morceaux, copiés dans l'ordre.": "Si el portátil falla, la noche sigue: los temas, copiados en orden.",
+ "Copier les morceaux": "Copiar los temas",
+ "Pas assez de place sur cette clé. Libère de l'espace ou choisis-en une autre.": "No hay espacio en este USB. Libera espacio o elige otro.",
+ "Aucun fichier à copier : ces morceaux sont en streaming ou sur un disque débranché.": "No hay archivos que copiar: estos temas están en streaming o en un disco desconectado.",
+ "La copie n'a pas marché. Vérifie que la clé accepte l'écriture.": "La copia ha fallado. Comprueba que el USB admite escritura.",
+ "{0} morceaux copiés": "{0} temas copiados",
+ "{0} morceau copié": "{0} tema copiado",
+ "La clé est pleine, la suite manque.": "El USB está lleno, falta el resto.",
+ "{0} sans fichier à copier :": "{0} sin archivo que copiar:",
+ "Triés : {0} à passer, {1} à éviter.": "Clasificados: {0} para poner, {1} para evitar.",
+ "Trop de dossiers du même nom.": "Demasiadas carpetas con el mismo nombre.",
+ "Choisis ta clé USB ou un dossier": "Elige tu USB o una carpeta"
 };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
   else r.LIAISON_ES = D;

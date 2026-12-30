@@ -66,6 +66,7 @@ contextBridge.exposeInMainWorld('liaison', {
   /* mode preparation */
   prepareBuild: opt => invoke('prepare:build', opt),
   prepareExport: opt => invoke('prepare:export', opt),
+  prepareSecours: () => invoke('prepare:secours'),
   nowPlaying: () => invoke('now:get'),
   loadTrack: id => invoke('track:load', id),
   searchTrack: q => invoke('track:search', q),

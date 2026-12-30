@@ -1875,7 +1875,22 @@
  "KARAOKÉ": "KARAOKE",
  "OUTIL DJ": "DJ TOOL",
  "INSTRU": "INSTR.",
- "une décennie": "een decennium"
+ "une décennie": "een decennium",
+    "Clé de secours": "Reservestick",
+    "Si l'ordinateur lâche, la soirée continue : les morceaux, copiés dans l'ordre.": "Valt de laptop uit, dan gaat de avond door: je nummers, op volgorde gekopieerd.",
+    "Copier les morceaux": "Nummers kopiëren",
+    "Pas assez de place sur cette clé. Libère de l'espace ou choisis-en une autre.": "Te weinig ruimte op deze stick. Maak ruimte vrij of kies een andere.",
+    "Aucun fichier à copier : ces morceaux sont en streaming ou sur un disque débranché.": "Geen bestanden om te kopiëren: deze nummers komen uit streaming of staan op een losgekoppelde schijf.",
+    "La copie n'a pas marché. Vérifie que la clé accepte l'écriture.": "Kopiëren is mislukt. Controleer of de stick beschrijfbaar is.",
+    "{0} morceaux copiés": "{0} nummers gekopieerd",
+    "{0} morceau copié": "{0} nummer gekopieerd",
+    "La clé est pleine, la suite manque.": "De stick is vol, de rest ontbreekt.",
+    "{0} sans fichier à copier :": "{0} zonder bestand om te kopiëren:",
+    "Triés : {0} à passer, {1} à éviter.": "Gesorteerd: {0} te draaien, {1} te vermijden.",
+    "Trop de dossiers du même nom.": "Te veel mappen met dezelfde naam.",
+    "Choisis ta clé USB ou un dossier": "Kies je USB-stick of een map",
+    "{0} titres lus": "{0} nummers gelezen",
+    "{0} titre lu": "{0} nummer gelezen"
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = NL;
   else r.LIAISON_NL = NL;

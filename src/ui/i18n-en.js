@@ -2123,7 +2123,20 @@
  "KARAOKÉ": "KARAOKE",
  "OUTIL DJ": "DJ TOOL",
  "INSTRU": "INSTR.",
- "une décennie": "a decade"
+ "une décennie": "a decade",
+ "Clé de secours": "Backup stick",
+ "Si l'ordinateur lâche, la soirée continue : les morceaux, copiés dans l'ordre.": "If the laptop dies, the night goes on: your tracks, copied in order.",
+ "Copier les morceaux": "Copy the tracks",
+ "Pas assez de place sur cette clé. Libère de l'espace ou choisis-en une autre.": "Not enough room on this stick. Free some space or pick another one.",
+ "Aucun fichier à copier : ces morceaux sont en streaming ou sur un disque débranché.": "No files to copy: these tracks are streamed or on an unplugged drive.",
+ "La copie n'a pas marché. Vérifie que la clé accepte l'écriture.": "The copy failed. Check that the stick can be written to.",
+ "{0} morceaux copiés": "{0} tracks copied",
+ "{0} morceau copié": "{0} track copied",
+ "La clé est pleine, la suite manque.": "The stick is full, the rest is missing.",
+ "{0} sans fichier à copier :": "{0} with no file to copy:",
+ "Triés : {0} à passer, {1} à éviter.": "Sorted: {0} to play, {1} to avoid.",
+ "Trop de dossiers du même nom.": "Too many folders with the same name.",
+ "Choisis ta clé USB ou un dossier": "Choose your USB stick or a folder"
 };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN; else r.LIAISON_EN = EN;
 })(typeof window !== 'undefined' ? window : this);

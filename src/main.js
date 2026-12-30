@@ -24,6 +24,7 @@ const { AnalysisService } = require('./analysis');
 const health = require('./health');
 const prepare = require('./prepare');
 const clientlist = require('./clientlist');
+const secours = require('./secours');
 const cratesmod = require('./crates');
 const filtersmod = require('./filters');
 const versionsmod = require('./versions');
@@ -2914,26 +2915,33 @@ function ecrireFiche(quoi) {
 /** Ajoute des titres a une liste. `source` vaut 'texte' ou une adresse Spotify. */
 ipcMain.handle('client:import', async (e, opt) => {
   opt = opt || {};
-  const side = opt.side === 'banned' ? 'clientBanned' : 'clientWanted';
-  let entries = [];
+  const cote = opt.side === 'banned' ? 'banned' : 'wanted';
+  let lu = { wanted: [], banned: [] };
   try {
-    if (opt.url) entries = await clientlist.fromSpotify(opt.url, config.spotifyId, config.spotifySecret);
-    else entries = clientlist.parseList(opt.text);
+    if (opt.url) lu[cote] = await clientlist.fromSpotify(opt.url, config.spotifyId, config.spotifySecret);
+    else lu = clientlist.parseMessage(opt.text, cote);
   } catch (err) {
     return { ok: false, error: err.message };
   }
-  if (!entries.length) return { ok: false, error: 'Aucun titre lisible dans ce que tu as collé.' };
+  const lus = lu.wanted.length + lu.banned.length;
+  if (!lus) return { ok: false, error: 'Aucun titre lisible dans ce que tu as collé.' };
 
   /* on ajoute sans doublonner ce qui est deja dans la liste */
-  const seen = new Set((config[side] || []).map(x => ((x.artist || '') + '|' + x.title).toLowerCase()));
-  const added = entries.filter(x => !seen.has(((x.artist || '') + '|' + x.title).toLowerCase()));
-  config[side] = (config[side] || []).concat(added);
+  const cle = x => ((x.artist || '') + '|' + x.title).toLowerCase();
+  let ajoutes = 0;
+  for (const c of ['wanted', 'banned']) {
+    const side = c === 'banned' ? 'clientBanned' : 'clientWanted';
+    const seen = new Set((config[side] || []).map(cle));
+    const added = lu[c].filter(x => !seen.has(cle(x)));
+    config[side] = (config[side] || []).concat(added);
+    ajoutes += added.length;
+  }
   saveConfig();
   ecrireFiche({ listes: true });
   rebuildClient();
   if (current) send('suggestions', computeSuggestions(config.suggestCount));
   send('client', { stats: clientSet.stats });
-  return { ok: true, lus: entries.length, ajoutes: added.length, stats: clientSet.stats };
+  return { ok: true, lus: lus, ajoutes: ajoutes, passer: lu.wanted.length, eviter: lu.banned.length, stats: clientSet.stats };
 });
 
 /** La liste de courses, prete a coller dans un panier ou un mail. */
@@ -3913,6 +3921,25 @@ ipcMain.handle('prepare:export', async (e, opt) => {
       'utf8');
   } catch (err) { return { ok: false, error: String(err.message || err) }; }
   return { ok: true, path: r.filePath, n: dernierePrepa.ordre.length };
+});
+
+/* La cle de secours : les morceaux de la preparation, copies, pour le
+   soir ou l'ordinateur lache. Voir secours.js. */
+let secoursEnCours = false;
+ipcMain.handle('prepare:secours', async () => {
+  if (!dernierePrepa || !dernierePrepa.ok) return { ok: false, error: 'Rien à exporter.' };
+  if (secoursEnCours) return { ok: false, canceled: true };
+  secoursEnCours = true;
+  try {
+    const r = await dialog.showOpenDialog({ title: 'Choisis ta clé USB ou un dossier', properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false, canceled: true };
+    return await secours.copier(dernierePrepa.ordre, r.filePaths[0], {
+      nom: config.sessionName && config.sessionName !== 'Session' ? config.sessionName : 'Liaison',
+      liste: prepare.texte(dernierePrepa, config.sessionName),
+      avance: (n, total) => send('secours', { n: n, total: total })
+    });
+  } catch (err) { return { ok: false, error: String(err.message || err) }; }
+  finally { secoursEnCours = false; }
 });
 
 /* ============================================================
