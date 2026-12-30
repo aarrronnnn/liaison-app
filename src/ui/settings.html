@@ -1769,22 +1769,22 @@ button:not(.g):not(.t):not(.tuile):not(.rnav):not(.theme):not(.aarf):not(.x):not
         <em>Prendre le pass</em>
       </button>
       <button class="voffre reco" data-plan="resident">
-        <span class="ruban">le plus pris</span>
         <i>Résident</i>
         <b><span data-prix="resident">—</span></b>
         <u>par mois</u>
-        <s>2 machines, rejeu de set, débrief de fin de soirée. Rentable dès la 3<sup>e</sup> soirée du mois.</s>
+        <s>2 machines, rejeu de set, débrief de fin de soirée. Rentable dès deux soirées par mois.</s>
         <em>Passer Résident</em>
       </button>
-      <button class="voffre" data-plan="collectif">
-        <i>Collectif</i>
-        <b><span data-prix="collectif">—</span></b>
-        <u>par mois</u>
-        <s>5 machines, 7 suggestions au lieu de 5. Pour un crew ou une agence.</s>
-        <em>Passer Collectif</em>
+      <button class="voffre" data-plan="resident_vie">
+        <span class="ruban">sans abonnement</span>
+        <i>Résident, une fois</i>
+        <b><span data-prix="resident_vie">—</span></b>
+        <u>un seul paiement</u>
+        <s>Les mêmes fonctions, 2 machines, sans rien payer chaque mois.</s>
+        <em>Acheter une fois</em>
       </button>
     </div>
-    <p class="vRass">Sans engagement, résiliable en un clic · Aucune carte bancaire pour l'essai ·
+    <p class="vRass">Remboursé pendant un mois, sans question · Aucune carte bancaire pour l'essai ·
       Une clé se libère et se réactive sur une autre machine · Une fois activé, Liaison marche sans réseau</p>
     <!-- Volontairement SANS class="tips" : le script de repli
          enveloppe tout p.tips non vide dans un <details>, et la
@@ -2813,9 +2813,9 @@ function renderLic(st){
       e = j <= 2 ? 'att' : 'info';
     }
   } else if (st.tier === 'expire') {
-    v = 'Essai terminé';
-    s = 'Le widget affiche encore le morceau en cours, mais ne propose plus d\'enchaînement.';
-    e = 'att';
+    v = 'Version gratuite';
+    s = 'Deux propositions par morceau. Le SOS et les demandes des invités font partie des formules.';
+    e = 'info';
   } else if (st.tier === 'pass') {
     v = 'Pass soirée · actif';
     s = st.until ? 'Tout est ouvert jusqu\'au ' + new Date(st.until).toLocaleString('fr-FR',
@@ -2837,14 +2837,14 @@ function renderLic(st){
   const f = st.features;
   const puce = (ok, txt) => '<li' + (ok ? ' data-etat="ok"' : '') + '><i>' + (ok ? COCHE : CROIX) + '</i><span>' + txt + '</span></li>';
   $('#licPuces').innerHTML = f
-    ? puce(f.suggestions > 0, f.suggestions > 0 ? f.suggestions + ' suggestions' : 'Aucune suggestion')
-      + puce(!!f.sessions, 'Demandes des invités') + puce(!!f.replay, 'Rejeu de set')
+    ? puce(f.suggestions > 0, f.suggestions > 0 ? f.suggestions + ' propositions' : 'Aucune suggestion')
+      + puce(f.sos !== false, 'Bouton SOS') + puce(!!f.sessions, 'Demandes des invités') + puce(!!f.replay, 'Rejeu de set')
     : '';
 
   /* --- la fiche de la machine --- */
   const ligne = (k, val, cl) => '<div><dt>' + k + '</dt><dd' + (cl ? ' class="' + cl + '"' : '') + '>' + val + '</dd></div>';
   let fiche = ligne('Machine', '<span data-brut>' + esc(st.deviceName || '—') + '</span>');
-  fiche += ligne('Clé', st.key ? '<span data-brut>' + esc(st.key) + '</span>' : 'aucune', st.key ? 'm' : 'x');
+  fiche += ligne('Clé de licence', st.key ? '<span data-brut>' + esc(st.key) + '</span>' : 'aucune', st.key ? 'm' : 'x');
   if (st.until) fiche += ligne('Valable jusqu\'au', dateLongue(st.until));
   if (st.cacheUntil) fiche += ligne('Hors ligne jusqu\'au', dateLongue(st.cacheUntil));
   if (st.lastCheck) fiche += ligne('Vérifiée le', new Date(st.lastCheck).toLocaleString('fr-FR',
@@ -2899,13 +2899,13 @@ function licVente(st) {
   const acc = $('#licAcc');
   if (st.tier === 'expire') {
     acc.innerHTML = '<b>Une clé rouvre tout, tout de suite.</b> Un pass suffit pour une date ; '
-      + 'au-delà de deux soirées par mois, Résident revient moins cher.';
+      + 'dès deux soirées par mois, Résident revient moins cher.';
   } else if (st.tier === 'pass') {
-    acc.innerHTML = 'Ton pass soirée court encore. <b>Au-delà de deux soirées par mois</b>, '
+    acc.innerHTML = 'Ton pass soirée court encore. <b>Dès deux soirées par mois</b>, '
       + 'l\'abonnement Résident revient moins cher qu\'un pass à chaque fois.';
   } else {
-    acc.innerHTML = '<b>Garde tes enchaînements après l\'essai.</b> Sans formule, le widget affiche '
-      + 'le morceau en cours mais ne propose plus rien — il n\'y a pas de formule gratuite.';
+    acc.innerHTML = '<b>Garde tout après l\'essai.</b> Sans formule, il te restera '
+      + 'deux propositions par morceau, sans SOS ni demandes des invités.';
   }
   tarifsRendre();
 }
@@ -2943,27 +2943,13 @@ async function tarifsRendre() {
         ? '<del>' + p.euroPlein + '</del> ' : '')
       + p.euro + ' €';
   };
-  met('pass'); met('resident'); met('collectif');
-  /* L'annuel n'a pas sa carte — trois offres sont deja une de
-     trop pour un choix rapide. Il est dit en une ligne sous les
-     cartes, avec son equivalent mensuel : c'est le chiffre qui
-     compare, pas le total annuel. */
-  const an = [];
-  const EN = window.enAnglais && window.enAnglais();
-  const prix = v => EN ? '€' + String(v).replace(',', '.') : v + ' €';
-  if (t.resident_an) an.push('<a class="lienAn" data-plan="resident_an">' + (EN ? 'Resident — yearly' : 'Résident à l\'année') + '</a>' + (EN ? ': ' : ' : ')
-    + prix(t.resident_an.euro)
-    + (t.resident_an.parMois ? (EN ? ', or ' + prix(t.resident_an.parMois) + '/month' : ', soit ' + t.resident_an.parMois + ' €/mois') : ''));
-  if (t.collectif_an) an.push('<a class="lienAn" data-plan="collectif_an">' + (EN ? 'Crew — yearly' : 'Collectif à l\'année') + '</a>' + (EN ? ': ' : ' : ')
-    + prix(t.collectif_an.euro));
-  const mo = TARIFS_VUS.moisOfferts;
+  met('pass'); met('resident'); met('resident_vie');
+  /* Collectif n'a pas sa carte : trois offres suffisent pour choisir.
+     Il tient en une ligne, les prix toujours lus au serveur. */
   const ligne = $('#licTarifs');
-  if (ligne) {
-    if (EN) ligne.setAttribute('data-no-i18n', '');
-    ligne.innerHTML = an.length
-      ? (EN ? (mo ? '<b>' + mo + ' months free</b> on a yearly plan — ' : 'Yearly — ')
-            : (mo ? '<b>' + mo + ' mois offerts</b> sur l\'année — ' : 'À l\'année — ')) + an.join(' · ') + '.'
-      : '';
+  if (ligne && t.collectif && t.collectif_vie) {
+    ligne.innerHTML = '<span>5 machines, 7 suggestions au lieu de 5 :</span> <a class="lienAn" data-plan="collectif">Collectif au mois</a> '
+      + '<span data-brut>' + t.collectif.euro + ' €</span> · <a class="lienAn" data-plan="collectif_vie">Collectif, une fois</a> <span data-brut>' + t.collectif_vie.euro + ' €</span>';
   }
 }
 $('#licGo').onclick = async () => {
@@ -2994,7 +2980,7 @@ document.querySelectorAll('#licOffres .voffre').forEach(b => {
 });
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('#licTarifs .lienAn');
-  if (a) window.liaison.licenseBuy(a.dataset.plan || 'resident_an');
+  if (a) window.liaison.licenseBuy(a.dataset.plan || 'resident_vie');
 });
 window.liaison.on('license', renderLic);
 

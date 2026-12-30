@@ -131,33 +131,26 @@ const TRIAL_PLAFOND_J = 60;
 /* ------------------------------------------------------------
    Ce que chaque palier ouvre.
 
-   Il n'y a plus de formule gratuite. La porte d'entree est le pass
-   soiree a 4,95 € : le DJ qui joue trois fois par an paie trois
-   fois, celui qui joue toutes les semaines s'abonne des le
-   troisieme pass — et il le calcule tout seul.
+   Apres l'essai, l'application ne se tait pas : elle devient gratuite,
+   avec DEUX propositions par morceau (1.13.0). Avant, elle se
+   verrouillait, et une app muette se desinstalle le soir meme. Celui
+   qui la garde sous les yeux chaque samedi, lui, peut acheter plus tard.
 
-   Apres l'essai, l'application ne disparait pas : elle se VERROUILLE.
-   Le widget reste en place, il montre le morceau en cours, et il dit
-   ce qu'il faut faire pour qu'il reparle. Une app qu'on ne peut plus
-   ouvrir du tout se desinstalle le soir meme, et avec elle la
-   deuxieme chance.
-
-   L'essai dure SEPT jours. C'est court, exprès. Et c'est pour ca que
-   la prolongation existe : sept jours de calendrier, pour un DJ de
-   mariage, font presque toujours zero soiree jouee.
+   Ce qui manque alors, c'est ce qui sauve ou organise une soiree de
+   travail : le SOS, les demandes des invites, le rejeu, les tendances.
    ------------------------------------------------------------ */
 const TIERS = {
-  expire:    { suggestions: 0, sessions: false, replay: false, trends: false, seats: 1,
-               label: 'Essai terminé', verrouille: true },
-  trial:     { suggestions: 5, sessions: true,  replay: true,  trends: true,  seats: 1,
+  expire:    { suggestions: 2, sessions: false, replay: false, trends: false, sos: false, seats: 1,
+               label: 'Version gratuite' },
+  trial:     { suggestions: 5, sessions: true,  replay: true,  trends: true,  sos: true, seats: 1,
                label: 'Essai' },
-  pass:      { suggestions: 5, sessions: true,  replay: false, trends: true,  seats: 1,
+  pass:      { suggestions: 5, sessions: true,  replay: false, trends: true,  sos: true, seats: 1,
                label: 'Pass soirée' },
-  resident:  { suggestions: 5, sessions: true,  replay: true,  trends: true,  seats: 2,
+  resident:  { suggestions: 5, sessions: true,  replay: true,  trends: true,  sos: true, seats: 2,
                label: 'Résident' },
-  collectif: { suggestions: 7, sessions: true,  replay: true,  trends: true,  seats: 5,
+  collectif: { suggestions: 7, sessions: true,  replay: true,  trends: true,  sos: true, seats: 5,
                label: 'Collectif' },
-  ami:       { suggestions: 7, sessions: true,  replay: true,  trends: true,  seats: 20,
+  ami:       { suggestions: 7, sessions: true,  replay: true,  trends: true,  sos: true, seats: 20,
                label: 'Ami' }
 };
 
@@ -282,23 +275,16 @@ function post(pathname, body, timeoutMs, base) {
    approchant qu'une fenetre vide. */
 /* Ces valeurs sont la COPIE de liaison-web/lib/lib.js (PLANS).
    Elles ne servent que si /api/tarifs ne repond pas, et elles ne
-   doivent jamais le contredire : une fenetre qui annonce 149 €
-   pendant que la caisse en prend 134 fait douter de tout le
-   reste. Le repli tient donc le tarif de lancement, comme le
-   serveur, et dit `lancement: true` pour que l'interface barre le
-   plein tarif de la meme facon. Au 1er novembre 2026 les deux
-   tables repassent au plein tarif ensemble. */
+   doivent jamais le contredire. */
 const TARIFS_REPLI = {
-  lancement: true,
-  moisOfferts: 2,
+  lancement: false,
+  moisPourRentrer: 8,
   plans: {
-    pass:         { euro: '4,95',  euroPlein: '4,95',  barre: false },
-    resident:     { euro: '14,95', euroPlein: '14,95', barre: false },
-    resident_an:  { euro: '134',   euroPlein: '149',   barre: true,
-                    parMois: '11,17', auLieuDe: '179,40', economie: 45 },
-    collectif:    { euro: '44,95', euroPlein: '44,95', barre: false },
-    collectif_an: { euro: '404',   euroPlein: '449',   barre: true,
-                    parMois: '33,67', auLieuDe: '539,40', economie: 135 }
+    pass:          { euro: '4,95',  euroPlein: '4,95',  barre: false },
+    resident:      { euro: '7,95',  euroPlein: '7,95',  barre: false },
+    resident_vie:  { euro: '59',    euroPlein: '59',    barre: false },
+    collectif:     { euro: '19,95', euroPlein: '19,95', barre: false },
+    collectif_vie: { euro: '149',   euroPlein: '149',   barre: false }
   }
 };
 
@@ -579,8 +565,7 @@ class License {
       return TIERS[p.plan] ? p.plan : 'resident';
     }
     if (this.trialLeft() > 0) return 'trial';
-    /* L'essai est fini. L'app se verrouille, elle ne se ferme pas :
-       le widget reste la et propose le pass. */
+    /* L'essai est fini, la version gratuite prend la suite. */
     return 'expire';
   }
   features() { return TIERS[this.tier()] || TIERS.expire; }

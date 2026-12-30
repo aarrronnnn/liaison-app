@@ -2263,7 +2263,15 @@ function setView(v) {
 async function enterSos() {
   setView('sos');
   $('#list').innerHTML = '<div class="empty"><b>Sauvetage</b>Recherche…</div>';
-  try { renderSos(await window.liaison.rescue()); }
+  try {
+    const r = await window.liaison.rescue();
+    if (r && r.locked) {
+      backToSug();
+      toast('Le SOS fait partie des formules. Un pass soirée à 4,95 € ouvre tout pour 48 h.', true);
+      return;
+    }
+    renderSos(r);
+  }
   catch (e) { $('#list').innerHTML = '<div class="empty"><b>Indisponible</b>Charge d\'abord un morceau.</div>'; }
 }
 function backToSug() { qrVisible = false; $('#list').classList.remove('qrmode'); setView('sug'); renderSug(lastSug); fitHeight(); }
@@ -2973,8 +2981,8 @@ function licState(st) {
       ? 'Essai : encore ' + (reste > 1 ? reste + ' soirées' : 'une soirée')
       : 'Essai : ' + st.trialLeft + ' jour' + (st.trialLeft > 1 ? 's' : '');
   }
-  else if (st.tier === 'expire') { bar.classList.add('on'); bar.classList.add('stop');
-    $('#licTxt').textContent = 'Essai terminé. Un pass soirée à 4,95 € rouvre tout pour 48 h'; }
+  else if (st.tier === 'expire') { bar.classList.add('on');
+    $('#licTxt').textContent = 'Version gratuite : deux propositions. Tout ouvrir, dès 4,95 €'; }
   else bar.classList.remove('on');
   licMontrer();
 }

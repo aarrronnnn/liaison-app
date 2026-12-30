@@ -60,7 +60,7 @@ border-radius:12px;background:var(--card);cursor:pointer;font:inherit;color:inhe
 .plan .n{flex:1;min-width:0}
 .plan b{display:block;font-size:15px;font-weight:600}
 .plan small{display:block;color:var(--ink2);font-size:12.5px;margin-top:2px}
-.plan .p{font-family:var(--d);font-weight:700;font-size:19px;letter-spacing:-.03em;white-space:nowrap}
+.plan .p{text-align:right;font-family:var(--d);font-weight:700;font-size:19px;letter-spacing:-.03em;white-space:nowrap}
 .plan .p em{font-style:normal;font-family:var(--m);font-size:10px;color:var(--ink3);font-weight:400;display:block;text-align:right;letter-spacing:0}
 
 .btn{font-family:var(--m);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:13px 18px;border-radius:3px;
@@ -145,11 +145,8 @@ input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
     </div>
     <!-- La phrase qui decide, et personne ne la disait : un DJ qui
          installe un essai de sept jours se demande d'abord ce qu'il
-         perd le huitieme. Reponse : tout, sauf ses donnees — et le
-         pass a 4,95 EUR rouvre la porte sans engagement. Autant le
-         dire ici plutot que de le lui laisser decouvrir. -->
-    <p class="apres">Ensuite, <b>4,95&nbsp;€ la soirée</b>, sans abonnement : tout est rouvert pendant
-      48 heures. Si tu n'as joué aucune soirée pendant l'essai, Liaison te rend sept jours, une fois.</p>
+         perd le huitieme. Autant le dire ici. -->
+<p class="apres">Ensuite, la version gratuite garde deux propositions par morceau. Pour tout garder : <b>4,95&nbsp;€ la soirée</b>, au mois, ou un seul paiement.</p>
     <p class="apres" id="demoNote" hidden>Le widget est déjà à l'écran, sur une soirée d'exemple.</p>
     <button class="btn" id="goTrial">Commencer</button>
     <button class="link" data-go="code">J'ai un code</button>
@@ -198,9 +195,9 @@ input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
         <span class="n"><b>Résident</b><small>QR des invités, listes du client, tracklists, débrief. Deux machines.</small></span>
         <span class="p"><span data-prix="resident">—</span><em>/ mois</em></span>
       </button>
-      <button class="plan" data-plan="resident_an">
-        <span class="n"><b>Résident — à l'année</b><small data-sous="resident_an">Même chose, deux mois offerts.</small></span>
-        <span class="p"><span data-prix="resident_an">—</span><em>/ an</em></span>
+      <button class="plan" data-plan="resident_vie">
+        <span class="n"><b>Résident, une fois</b><small>La même chose, sans abonnement.</small></span>
+        <span class="p"><span data-prix="resident_vie">—</span><em>une fois</em></span>
       </button>
       <button class="plan" data-plan="collectif">
         <span class="n"><b>Collectif</b><small>Jusqu'à cinq DJs, mode B2B.</small></span>
@@ -211,7 +208,6 @@ input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
         <span class="p"><span data-prix="pass">—</span><em>/ 48 h</em></span>
       </button>
     </div>
-    <p class="lancnote" id="lancNote" hidden></p>
     <button class="link" data-go="code">J'ai un code</button>
     <div class="foot">
       <span class="lbl">Paiement sécurisé par Stripe</span>
@@ -287,7 +283,7 @@ function renderState(st) {
       ? 'Essai : encore ' + (resteS > 1 ? resteS + ' soirées à jouer' : 'une soirée à jouer')
       : 'Essai : ' + st.trialLeft + ' jour' + (st.trialLeft > 1 ? 's' : '') + ' restants';
   }
-  else if (st.tier === 'expire') s.textContent = 'Essai terminé';
+  else if (st.tier === 'expire') s.textContent = 'Version gratuite';
   else s.textContent = 'Licence ' + st.label + ' — active';
   const jd = $('#trialDays');
   if (jd) jd.textContent = parSoirees
@@ -333,6 +329,7 @@ $('#activate').onclick = async () => {
     $('#doneTitle').textContent = st.tier === 'ami' ? 'Bienvenue' : 'Machine activée';
     $('#doneSub').innerHTML = st.tier === 'ami'
       ? 'Accès complet — tout est ouvert, sans limite de fonctions.'
+      : st.subStatus === 'vie' ? 'Elle est à toi, sans abonnement.'
       : 'Licence <b>' + esc(st.label) + '</b>. Elle fonctionne hors ligne jusqu\'au ' +
         new Date(st.cacheUntil).toLocaleDateString('fr-FR') + '.';
     renderState(st);
@@ -391,22 +388,6 @@ async function poserLesTarifs() {
     const p = t.plans[el.dataset.prix];
     if (p && p.euro) el.textContent = p.euro + ' €';
   });
-  const sous = document.querySelector('[data-sous="resident_an"]');
-  const an = t.plans.resident_an;
-  if (sous && an && an.parMois) {
-    sous.textContent = 'Même chose, ' + (t.moisOfferts || 2) + ' mois offerts — soit ' +
-      an.parMois + ' € par mois.';
-  }
-  /* L'offre de lancement porte sur l'annee, jamais sur le mensuel :
-     un tarif mensuel qui danse apprend a attendre la remise suivante
-     au lieu de s'abonner. */
-  const note = document.getElementById('lancNote');
-  if (note && t.lancement && an && an.barre) {
-    note.textContent = 'Offre de lancement : l\'année retire ' + (t.moisOfferts || 3) +
-      ' mois au lieu de deux — ' + an.euro + ' € au lieu de ' + an.euroPlein +
-      ' €. Un abonnement garde son prix tant qu\'il court.';
-    note.hidden = false;
-  }
   ajusterHauteur();
 }
 
@@ -449,7 +430,7 @@ async function poserLeBilan() {
     || (st.tier === 'expire' && st.trialLeft <= 0 ? 'plans' : st.key ? 'plans' : 'welcome');
   if (view === 'plans' && st.tier === 'expire') {
     $('#plansTitle').textContent = 'Ton essai est terminé';
-    $('#plansSub').textContent = 'Le widget reste installé et continue d\'afficher ton deck, mais il ne propose plus d\'enchaînement. Un pass soirée rouvre tout pendant 48 heures — le temps d\'une soirée entière, celle qui finit le lendemain matin. Si tu joues souvent, l\'abonnement revient moins cher dès la troisième soirée.';
+    $('#plansSub').textContent = 'Liaison continue en version gratuite, avec deux propositions par morceau. Le SOS, les demandes des invités et les cinq propositions reviennent avec un pass, au mois ou en un seul paiement.';
     await poserLeBilan();
   }
   if (view === 'plans') await poserLesTarifs();

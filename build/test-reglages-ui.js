@@ -38,10 +38,10 @@ const TARIFS = {
   lancement: true, moisOfferts: 2,
   plans: {
     pass:         { euro: '4,95',  euroPlein: '4,95',  barre: false },
-    resident:     { euro: '14,95', euroPlein: '14,95', barre: false },
-    resident_an:  { euro: '134',   euroPlein: '149',   barre: true, parMois: '11,17' },
-    collectif:    { euro: '44,95', euroPlein: '44,95', barre: false },
-    collectif_an: { euro: '404',   euroPlein: '449',   barre: true }
+    resident:      { euro: '7,95',  euroPlein: '7,95',  barre: false },
+    resident_vie:  { euro: '59',    euroPlein: '59',    barre: false },
+    collectif:     { euro: '19,95', euroPlein: '19,95', barre: false },
+    collectif_vie: { euro: '149',   euroPlein: '149',   barre: false }
   }
 };
 
@@ -203,12 +203,13 @@ function faux(arg) {
       };
     });
 
+    if (process.env.CAPTURES) { await p.evaluate(() => { const b = document.querySelector('[data-pan="licence"]'); document.querySelectorAll('.pan').forEach(x => x.classList.toggle('on', x === (b && b.closest('.pan')))); const l = document.getElementById('licVente'); if (l) l.scrollIntoView({ block: 'center' }); }); await p.screenshot({ path: process.env.CAPTURES + '/reg-' + c.tier + '.png' }); }
     dire('bloc de vente ' + (c.vend ? 'present' : 'absent'), r.vend === c.vend);
     if (c.vend) {
       dire('trois prix affiches', r.prix.length === 3 && r.prix.every(x => /\d/.test(x)),
            JSON.stringify(r.prix));
-      dire('prix venus de tarifs()', r.prix.join('|').includes('14,95'), JSON.stringify(r.prix));
-      dire('formule annuelle citee', /134/.test(r.tarifLigne), r.tarifLigne.slice(0, 60));
+      dire('prix venus de tarifs()', r.prix.join('|').includes('7,95'), JSON.stringify(r.prix));
+      dire('Collectif cite, au mois et une fois', /19,95/.test(r.tarifLigne) && /149/.test(r.tarifLigne), r.tarifLigne.slice(0, 60));
       dire('« Activer » retrograde', r.licGo === 'g', r.licGo);
     } else {
       dire('« Activer » redevient principale', !r.licGo, r.licGo);

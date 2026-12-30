@@ -64,7 +64,7 @@ function aMontrer(e) {
  */
 function phraseRappel(jours, bilan, soireesRestantes) {
   const b = bilan || {};
-  const pass = 'Ensuite, un pass soirée à 4,95 € rouvre tout pour 48 h — ou un abonnement, si tu joues souvent.';
+  const pass = 'Ensuite, la version gratuite garde deux propositions par morceau. Un pass soirée à 4,95 € rouvre tout pour 48 h, et un seul paiement l\'ouvre pour de bon.';
   const reste = soireesRestantes | 0;
   if (reste >= 2) {
     return 'Ton essai ne se ferme pas avant tes deux premières vraies soirées avec Liaison ' +
@@ -77,8 +77,7 @@ function phraseRappel(jours, bilan, soireesRestantes) {
   if (b.enchainements >= 20) fait = b.enchainements + ' enchaînements plus tard, ';
   else if (b.sets) fait = b.sets + (b.sets > 1 ? ' sets plus tard, ' : ' set plus tard, ');
   const j = Math.max(1, jours | 0);
-  return fait + 'il te reste ' + j + ' jour' + (j > 1 ? 's' : '') + " d'essai. Ensuite, un pass " +
-    'soirée à 4,95 € rouvre tout pour 48 h — ou un abonnement, si tu joues souvent.';
+  return fait + 'il te reste ' + j + ' jour' + (j > 1 ? 's' : '') + " d'essai. " + pass;
 }
 
 /**

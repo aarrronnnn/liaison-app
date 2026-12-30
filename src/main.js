@@ -3167,6 +3167,7 @@ ipcMain.handle('analysis:state', () => {
    heure est justement le bon. */
 ipcMain.handle('rescue', () => {
   if (demo) return demo.secours();
+  if (feat().sos === false) return { locked: true };
   if (!current) return [];
   const secours = filtersmod.apply(library, {
     crate: config.fCrate ? (function () {
@@ -3234,7 +3235,7 @@ ipcMain.handle('track:search', (e, q) => {
 });
 
 ipcMain.handle('session:start', async (e, opts) => {
-  if (!feat().sessions) return { error: 'Les sessions invités demandent une licence active.', locked: true };
+  if (!feat().sessions) return { error: 'Les demandes des invités font partie des formules. Un pass soirée à 4,95 € ouvre tout pour 48 h.', locked: true };
   /* ------------------------------------------------------------
      Rouvrir le panneau ne doit ni changer le QR, ni vider la file.
 

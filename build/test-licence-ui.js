@@ -87,9 +87,8 @@ const CAS = [
         licenseStatus: async () => st,
         bilan: async () => bilan,
         tarifs: async () => ({ lancement: true, moisOfferts: 3, plans: {
-          pass: { euro: '4,95' }, resident: { euro: '14,95' },
-          resident_an: { euro: '134', euroPlein: '149', parMois: '11,17', barre: true },
-          collectif: { euro: '44,95' }, collectif_an: { euro: '404', euroPlein: '449', barre: true } } }),
+          pass: { euro: '4,95' }, resident: { euro: '7,95' },
+          resident_vie: { euro: '59' }, collectif: { euro: '19,95' }, collectif_vie: { euro: '149' } } }),
         setHeight: h => { window.__hauteur = h; },
         closeLicence: () => {}, licenseBuy: () => {}, licenseActivate: async () => ({ ok: true }),
         on: () => {},
