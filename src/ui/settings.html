@@ -4552,7 +4552,7 @@ $('#pSec').onclick = async () => {
     return;
   }
   const m = r.manquants || [];
-  T.innerHTML = '<i>' + r.copies + (r.copies > 1 ? ' morceaux copiés' : ' morceau copié') + '</i>' +
+  T.innerHTML = '<i>' + r.copies + (r.copies > 1 ? ' morceaux copiés' : ' morceau copié') + '</i>.' +
     (r.plein ? ' <i>La clé est pleine, la suite manque.</i>' : '') +
     (m.length ? ' <i>' + m.length + (m.length > 1 ? ' sans fichier à copier :' : ' sans fichier à copier :') + '</i> <i data-brut>' +
       esc(m.slice(0, 4).map(x => x.title).join(', ')) + (m.length > 4 ? '…' : '') + '</i>' : '') +
