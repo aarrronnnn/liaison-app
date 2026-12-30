@@ -79,7 +79,7 @@ const SEUL = r => new RegExp('^(?:' + HABIT + '\\s+)*(?:' + r + ')(?:\\s+' + HAB
 const DEDANS = r => new RegExp("(?:^|[\\s('\u2019])(?:" + r + ")(?=$|[\\s:!.,)])", 'i');
 const NON_SEUL = SEUL(NON), OUI_SEUL = SEUL(OUI), NON_DEDANS = DEDANS(NON), OUI_DEDANS = DEDANS(OUI);
 /* « Premiere danse : Perfect - Ed Sheeran » : le moment n'est pas le titre. */
-const MOMENT = /^[^:]{0,40}(?:danse|dance|ballo|baile|tanz|dans\b|entr[ée]e|entrance|entrata|entrada|einzug|intocht|g[âa]teau|cake|torta|tarta|kuchen|taart|bolo|bouquet|cocktail|ap[ée]ro|ceremon|c[ée]r[ée]mon|cerimon|trauung|slow|last song|derni[èe]re chanson|fin de soir)[^:]{0,20}:\s+(?=\S)/i;
+const MOMENT = /^[^:]{0,40}(?:danse|dan[cç]a|dance|ballo|baile|tanz|dans\b|entr[ée]e|entrance|entrata|entrada|einzug|intocht|g[âa]teau|cake|torta|tarta|kuchen|taart|bolo|bouquet|cocktail|ap[ée]ro|ceremon|c[ée]r[ée]mon|cerimon|trauung|slow|last song|derni[èe]re chanson|fin de soir)[^:]{0,20}:\s+(?=\S)/i;
 
 function nettoyerLigne(l) {
   return l

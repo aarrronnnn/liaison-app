@@ -34,6 +34,8 @@ Surtout pas :
     ['Do not play: Macarena, YMCA, Cotton Eye Joe', 0, 3]
   ];
   for (const [t, w, b] of l) { const x = C.parseMessage(t); ok(x.wanted.length === w && x.banned.length === b, t.split('\n')[0], x); }
+  r = C.parseMessage('Dança dos noivos: Ed Sheeran - Perfect');
+  ok(r.wanted[0].artist === 'Ed Sheeran', 'le moment en portugais', r);
   r = C.parseMessage('Gotye - Somebody That I Used to Know\nNo Doubt - Don\'t Speak\nNever Gonna Give You Up\nAbsolutely Everybody\nVanessa Amorosi - Absolutely Everybody\nMust Be the Music\nPlease Don\'t Go\nBeastie Boys - No Sleep Till Brooklyn\nRequest Line', 'wanted');
   ok(r.wanted.length === 9 && !r.banned.length && !r.consignes, 'de vrais titres ne passent pas pour des consignes', r);
   r = C.parseMessage('Rick Astley - Never Gonna Give You Up\nYMCA', 'banned');
