@@ -461,6 +461,8 @@
  "Mettre de côté": "Set aside",
  "Mettre de côté pour plus tard": "Set aside for later",
  "De côté": "Set aside",
+ "Passe d'abord": "Play first",
+ "puis": "then",
  "Se cale maintenant": "Mixes right now",
  "Pas sur ce morceau": "Not over this track",
  "Déjà {n} titres de côté. Retires-en un d'abord.": "Already {n} tracks set aside. Remove one first.",

@@ -132,7 +132,7 @@ async function fenetres() {
   const d0 = src.indexOf('await p.addInitScript('), d1 = src.indexOf('}, { styles: STYLES });', d0);
   const init = eval('(' + src.slice(d0 + 'await p.addInitScript('.length, d1 + 1) + ')');
   const FR = /\b(morceaux|inventés|moteur|Arrêter|Revoir|Lancer|Voir la démo|logiciel de mix|identifiant|soirée|Démo)\b/;
-  for (const L of ['fr', 'en', 'it', 'es']) {
+  for (const L of ['fr', 'en', 'it', 'es', 'de', 'pt', 'nl']) {
     const q = L === 'fr' ? '' : '?lang=' + L;
     const p = await b.newPage({ viewport: { width: 344, height: 760 } });
     const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -155,14 +155,16 @@ async function fenetres() {
     if (process.env.CAPTURES) await p.screenshot({ path: process.env.CAPTURES + '/demo-' + L + '.png' });
     /* 1.10.0 : mettre de cote */
     const c = await p.evaluate(async x => {
-      renderCote([{ id: 3, title: 'Brasier 7', key: '9B', cale: true, total: 78 }, { id: 4, title: 'Fin Lent', key: '5A', cale: false, total: 0 }]);
+      renderCote([{ id: 3, title: 'Brasier 7', key: '9B', cale: true, total: 78 }, { id: 4, title: 'Fin Lent', key: '5A', cale: false, total: 0, via: { id: 9, title: 'Un titre assez long pour devoir se couper (Extended Mix)', artist: 'Quelqu\'un', key: '6A' } }]);
       await new Promise(r => setTimeout(r, 120));
       const b = document.querySelector('#cote'), o = { vus: b.querySelectorAll('.ct').length, cale: b.querySelectorAll('.ct.cale').length, large: document.documentElement.scrollWidth,
-        signets: document.querySelectorAll('#list .mc').length, rangs: document.querySelectorAll('#list .row.tempo').length, txt: b.querySelector(':scope>span').textContent };
+        signets: document.querySelectorAll('#list .mc').length, rangs: document.querySelectorAll('#list .row.tempo').length, txt: b.querySelector(':scope>span').textContent,
+        via: document.querySelector('#via').textContent, viaVu: document.querySelector('#via').offsetHeight, viaMot: document.querySelector('#via span').textContent, viaDrag: document.querySelector('#via').dataset.id };
       return o;
     });
     verifier(L + ' : la liste de cote s\'affiche, et montre ce qui se cale', c.vus === 2 && c.cale === 1 && c.large <= 420 && c.signets === c.rangs, JSON.stringify(c));
-    if (L !== 'fr') verifier(L + ' : et elle est traduite', c.txt !== 'De côté', c.txt);
+    verifier(L + ' : et dit par quoi passer pour arriver au titre', c.viaVu > 10 && c.viaVu < 40 && c.viaDrag === '9' && /Fin Lent/.test(c.via), JSON.stringify(c));
+    if (L !== 'fr') verifier(L + ' : et elle est traduite', c.txt !== 'De côté' && c.viaMot !== 'Passe d\'abord', c.txt + ' | ' + c.viaMot);
     if (process.env.CAPTURES) await p.screenshot({ path: process.env.CAPTURES + '/cote-' + L + '.png' });
     await p.evaluate(() => renderCote([]));
     /* 1.8.0 : la hauteur « de loin », avec le titre le plus long du monde */

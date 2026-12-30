@@ -434,6 +434,8 @@
  "Mettre de côté": "Metti da parte",
  "Mettre de côté pour plus tard": "Metti da parte per dopo",
  "De côté": "Da parte",
+ "Passe d'abord": "Prima passa",
+ "puis": "poi",
  "Se cale maintenant": "Si mixa adesso",
  "Pas sur ce morceau": "Non su questo brano",
  "Déjà {n} titres de côté. Retires-en un d'abord.": "Già {n} brani da parte. Togline uno prima.",

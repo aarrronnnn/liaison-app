@@ -36,6 +36,7 @@ const landing = require('./landing');
 const acquire = require('./acquire');
 const ecrire = require('./ecrire');
 const decote = require('./decote');
+const passerelle = require('./passerelle');
 const maj = require('./maj');
 const moments = require('./moments');
 const debriefmod = require('./debrief');
@@ -2773,17 +2774,34 @@ function etatCote() {
   /* Le moteur note ces titres-la comme les autres : celui qui se cale
      maintenant s'allume. Un titre en cours n'a pas a se conseiller. */
   const notes = new Map();
+  const marge = config.fMarge > 0 ? config.fMarge / 100 : leGout().reglages().marge;
   if (current && pistes.length) {
     try {
-      for (const r of engine.suggest(current, pistes.filter(t => t.id !== current.id), { dna: currentDNA(), arc: 'hold', limit: decote.MAX, structures: structures }))
+      for (const r of engine.suggest(current, pistes.filter(t => t.id !== current.id), { dna: currentDNA(), arc: 'hold', limit: decote.MAX, structures: structures, marge: marge }))
         notes.set(r.track.id, r);
     } catch (e) { noterPanne('titres de cote', e); }
   }
-  return pistes.map(t => {
+  const l = pistes.map(t => {
     const r = notes.get(t.id);
     return { id: t.id, title: t.title, artist: t.artist, key: t.key, bpm: t.bpm, total: r ? r.total : 0,
              cale: !!(r && !r.horsFenetre && r.total >= 60) };
   }).sort((a, b) => (b.cale ? 1 : 0) - (a.cale ? 1 : 0) || b.total - a.total);
+  poserPasserelle(l, pistes, marge, joues);
+  return l;
+}
+/* Le premier titre trop loin pour maintenant dit par quoi passer pour y
+   arriver. Un seul : la ligne se lit d'un coup d'oeil, pas la nuit. */
+function poserPasserelle(l, pistes, marge, joues) {
+  if (!current) return;
+  try {
+    const exclus = new Set(joues.keys());
+    for (const x of l) {
+      if (x.cale || x.id === current.id) continue;
+      const cible = pistes.find(t => t.id === x.id);
+      const v = passerelle.trouver(current, cible, library, { dna: currentDNA(), structures: structures, marge: marge, exclus: exclus, interdits: bannedSet() });
+      if (v) { x.via = { id: v.track.id, title: v.track.title, artist: v.track.artist, key: v.track.key }; return; }
+    }
+  } catch (e) { noterPanne('titre passerelle', e); }
 }
 function direCote() { versWidget('cote', etatCote()); }
 ipcMain.handle('cote:get', () => etatCote());

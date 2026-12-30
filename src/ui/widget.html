@@ -1301,6 +1301,13 @@ body[data-densite="cabine"] .list{max-height:252px}
 .ctp i{font-family:var(--m);font-style:normal;font-size:10px}
 .ctx{padding:5px 8px 5px 5px;font-size:9px;color:var(--cream3)}.ctx:hover{color:var(--redTxt)}
 .ct.cale{border-color:var(--blueTxt);color:var(--cream)}.ct.cale .ctp i{color:var(--blueTxt)}
+/* Le titre a passer entre les deux */
+.via{display:flex;align-items:baseline;gap:5px;width:100%;padding:0 11px 7px;border-bottom:1px solid var(--wire);font-size:11.5px;color:var(--cream3);text-align:left;white-space:nowrap;margin-top:-1px}
+.via[hidden]{display:none}.cote:has(+.via:not([hidden])){border-bottom:0}
+.via b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.via b.p{color:var(--cream)}
+.via b:last-child{flex-shrink:.15;max-width:45%}
+.via i{font-family:var(--m);font-style:normal;font-size:10px;color:var(--blueTxt)}.via:hover b.p{color:var(--blueTxt)}
+body[data-densite="barre"] .via,body[data-densite="loin"] .via{display:none}
 body[data-densite="barre"] .cote{display:none}
 /* De loin, seuls ceux qui se calent maintenant meritent la place */
 body[data-densite="loin"] .cote>span,body[data-densite="loin"] .ct:not(.cale){display:none}
@@ -1501,6 +1508,7 @@ body[data-instants="non"] #refD,body[data-instants="non"] .plan,body[data-instan
 
 <!-- Les titres que le DJ garde pour plus tard (1.10.0). -->
 <div class="cote" id="cote" hidden><span>De côté</span><div id="coteL"></div></div>
+<button class="via" id="via" hidden></button>
 
 <div class="listwrap" id="listwrap">
   <div class="list" id="list">
@@ -2043,6 +2051,13 @@ function renderCote(l) {
     '<button class="ctp" data-id="' + c.id + '" title="' + (c.cale ? 'Se cale maintenant' : 'Pas sur ce morceau') + '"><b data-brut>' + esc(c.title) + '</b>' + (c.key ? '<i>' + esc(c.key) + '</i>' : '') + '</button>' +
     '<button class="ctx" data-cote="' + c.id + '" aria-label="Retirer" title="Retirer">✕</button></span>').join('');
   for (const b of document.querySelectorAll('#list .mc')) b.setAttribute('aria-pressed', deCote.some(c => c.id === Number(b.dataset.cote)));
+  const x = deCote.find(c => c.via), v = $('#via');
+  v.hidden = !x;
+  if (x) {
+    v.dataset.id = x.via.id; v.dataset.drag = x.via.id; v.draggable = true;
+    v.title = x.via.artist || '';
+    v.innerHTML = '<span>Passe d\'abord</span><b class="p" data-brut>' + esc(x.via.title) + '</b>' + (x.via.key ? '<i>' + esc(x.via.key) + '</i>' : '') + '<span>puis</span><b data-brut>' + esc(x.title) + '</b>';
+  }
   if (avant !== box.hidden || deCote.length) fitHeight();
   marquerGlissables();
 }
@@ -2053,7 +2068,7 @@ document.addEventListener('click', async e => {
     if (r && r.pleine) toast('Déjà ' + r.max + ' titres de côté. Retires-en un d\'abord.', true);
     return;
   }
-  const c = e.target.closest && e.target.closest('.ctp');
+  const c = e.target.closest && e.target.closest('.ctp,.via');
   if (!c) return;
   const r = await window.liaison.loadTrack(Number(c.dataset.id));
   if (r && r.ok && !r.demo) toast('« ' + r.copied + ' » copié — colle dans ta recherche');

@@ -340,6 +340,8 @@
  "Dans rekordbox : Fichier > Exporter la collection au format xml": "In rekordbox: Bestand > Collectie exporteren in xml-formaat",
  "Dans tes valeurs sûres": "Uit je zekere nummers",
  "De côté": "Opzijgelegd",
+ "Passe d'abord": "Draai eerst",
+ "puis": "dan",
  "De loin": "Van ver",
  "De quoi repondre a « tu peux m'envoyer ta tracklist ? » sans rien retaper, et": "Genoeg om “stuur je me je tracklist?” te beantwoorden zonder iets over te typen, en",
  "De {0} a {1} BPM, mediane a {2}. Ecart median entre deux morceaux enchaines : {3} %.": "Van {0} tot {1} BPM, mediaan op {2}. Mediaan verschil tussen twee gemixte tracks: {3}%.",

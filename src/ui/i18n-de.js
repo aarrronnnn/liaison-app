@@ -340,6 +340,8 @@
  "Dans rekordbox : Fichier > Exporter la collection au format xml": "In rekordbox: Datei > Sammlung im xml-Format exportieren",
  "Dans tes valeurs sûres": "Aus deinen sicheren Nummern",
  "De côté": "Beiseitegelegt",
+ "Passe d'abord": "Erst",
+ "puis": "dann",
  "De loin": "Von weitem",
  "De quoi repondre a « tu peux m'envoyer ta tracklist ? » sans rien retaper, et": "Damit beantwortest du „Schickst du mir deine Tracklist?“, ohne etwas abzutippen, und",
  "De {0} a {1} BPM, mediane a {2}. Ecart median entre deux morceaux enchaines : {3} %.": "Von {0} bis {1} BPM, Median bei {2}. Mittlerer Abstand zwischen zwei gemixten Tracks: {3} %.",

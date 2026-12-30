@@ -1,4 +1,5 @@
 'use strict';
+const passerelle = require('./passerelle');
 /* ============================================================
    LA DEMO : UNE SOIREE QUI TOURNE SANS PLATINES NI BIBLIOTHEQUE.
 
@@ -130,8 +131,14 @@ function creer(engine) {
       cote = cote.filter(id => id !== courant.id);
       const pistes = cote.map(trouver).filter(Boolean);
       const notes = new Map(engine.suggest(courant, pistes, { dna: { House: 1 }, arc: 'hold', limit: 12 }).map(r => [r.track.id, r]));
-      return pistes.map(t => { const r = notes.get(t.id); return { id: t.id, title: t.title, artist: t.artist, key: t.key, bpm: t.bpm, total: r ? r.total : 0, cale: !!(r && !r.horsFenetre && r.total >= 60) }; })
+      const l = pistes.map(t => { const r = notes.get(t.id); return { id: t.id, title: t.title, artist: t.artist, key: t.key, bpm: t.bpm, total: r ? r.total : 0, cale: !!(r && !r.horsFenetre && r.total >= 60) }; })
         .sort((a, b) => (b.cale ? 1 : 0) - (a.cale ? 1 : 0) || b.total - a.total);
+      for (const x of l) {
+        if (x.cale) continue;
+        const v = passerelle.trouver(courant, trouver(x.id), biblio, { dna: { House: 1 }, exclus: new Set(joues) });
+        if (v) { x.via = { id: v.track.id, title: v.track.title, artist: v.track.artist, key: v.track.key }; break; }
+      }
+      return l;
     },
     basculerCote(id) {
       if (!trouver(id)) return { ok: false };

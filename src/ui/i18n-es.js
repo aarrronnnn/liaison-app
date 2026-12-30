@@ -434,6 +434,8 @@
  "Mettre de côté": "Apartar",
  "Mettre de côté pour plus tard": "Apartar para más tarde",
  "De côté": "Apartados",
+ "Passe d'abord": "Pon antes",
+ "puis": "y luego",
  "Se cale maintenant": "Encaja ahora",
  "Pas sur ce morceau": "No con este tema",
  "Déjà {n} titres de côté. Retires-en un d'abord.": "Ya hay {n} temas apartados. Quita uno primero.",
