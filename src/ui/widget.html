@@ -1350,6 +1350,142 @@ body[data-densite="loin"] .row.tempo .go{padding:10px 12px;font-size:12px}
    recocher la case les rend tout de suite.
    ------------------------------------------------------------ */
 body[data-instants="non"] #refD,body[data-instants="non"] .plan,body[data-instants="non"] .strip .mk{display:none!important}
+/* ============================================================
+   COUCHE 1.15 — LIRE D'UN COUP D'OEIL.
+
+   Le widget parlait trois polices : une grasse en capitales, une
+   sans, et une chasse fixe en capitales espacees pour tout le petit
+   texte. La chasse fixe coute un cinquieme de largeur et se lit mal
+   a 10 px ; les capitales effacent la silhouette des mots. Une seule
+   famille les remplace, la meme que le site : serree et grasse pour
+   ce qui se lit de loin, normale pour le reste, chiffres alignes.
+
+   La place gagnee va aux tailles. Trois niveaux, toujours les memes :
+   le titre, les chiffres de mix, puis le reste.
+
+   Le bleu marquait le filet, la note, le tempo, la tonalite et le
+   bouton AUTO. Il ne designe plus que la tonalite, la premiere
+   proposition et un filtre actif. Plus de trame sur la fenetre : elle
+   se recomposait par-dessus chaque image pendant le mix.
+   ============================================================ */
+@font-face{font-family:Archivo;src:url('./fonts/archivo.woff2') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:block}
+:root{--d:Archivo,'Arial Narrow',system-ui,sans-serif;--b:Archivo,system-ui,-apple-system,sans-serif;--m:Archivo,system-ui,-apple-system,sans-serif}
+body{font-variant-numeric:tabular-nums}
+body::after{display:none}
+.ref .t,.ref .m span:nth-child(2) i,.sc,.bpmc b,#refD i,.regle .v,.sosbar .t,.reqbar .t,.gros b,
+body[data-densite="loin"] .row.tempo .n{font-weight:760;font-stretch:76%;letter-spacing:-.005em}
+.regle .v.auto{font-weight:500;font-stretch:100%}
+/* plus de capitales : chaque mot garde sa silhouette */
+.ref .t,.chip,.go,.rail .p,.rail .raz,.lbl,.serie,.sosbar .t,.sosbar button,.reqbar .t,.reqbar button,.gwrap button,
+.tiroir .tt,.tiroir select,.tiroir .lignes .f,.regle .v.auto,.empty b,.empty .ouvrir,.row .joueEtq,.row .miss,.qrw .md,.filt .f,.filt select,
+.striplbl,body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .n{text-transform:none;letter-spacing:0}
+.lbl,.ref .top .lbl{font-size:11px;font-weight:560}
+.grip .nm{font-size:11px;font-weight:760;font-stretch:120%;letter-spacing:.06em}
+.vr{font-size:11px;letter-spacing:0;color:var(--dim);opacity:1}
+
+/* le morceau en cours */
+.ref::before{display:none}
+.ref .t,body[data-densite="cabine"] .ref .t{font-size:21px;line-height:1.12;margin-top:3px}
+.ref .a{font-size:12.5px;margin-top:1px;color:var(--cream2)}
+.ref .m{font-size:12px;gap:14px;margin-top:8px}
+.ref .m i,.ref .m span:nth-child(1) i{font-size:13px;font-weight:650}
+.ref .m span:nth-child(2) i{font-size:18px;vertical-align:-1px}
+.ref .m span:nth-child(3) i{color:var(--cream)}
+#refD i{font-size:17px}
+
+/* les propositions : le titre d'abord */
+.n{font-size:14px;font-weight:620;letter-spacing:-.005em;line-height:1.25}
+.row.best .n{font-size:16px;font-weight:680}
+.mm{font-size:12px;gap:1px 6px;margin-top:2px}
+.mm .kk{font-size:13px;letter-spacing:0}
+.mm .hb,.mm .vr,.mm .hf,.mm .hr{letter-spacing:0}
+.sc,body[data-densite="cabine"] .sc{font-size:22px;line-height:1}
+.sc[data-n="haut"]{color:var(--cream)}
+.row.best .sc{color:var(--blueTxt)}
+.sc::after{margin-top:4px}
+.bpmc b{font-size:18px;line-height:1.05}
+.bpmc.pres b{color:var(--cream)}
+.bpmc s{font-size:11px;letter-spacing:0;margin-top:2px}
+.row.best::before{display:none}
+.row.best{border-color:var(--wire2)}
+.row.tempo>.plan{font-size:14px}
+.row.tempo>.plan b{font-size:11.5px;letter-spacing:0;font-weight:500;text-transform:none}
+body[data-densite="cabine"] .row.tempo:not(.best)>.plan{font-size:12.5px}
+body[data-densite="cabine"] .row.tempo:not(.best)>.plan b{font-size:11px}
+.row.tempo>.plan.wait,.row.tempo>.plan.rate{font-size:12px}
+
+/* les boutons : des mots, et une seule action pleine */
+.chip,.rail .p,.go{font-size:12px;letter-spacing:0;font-weight:540}
+.rail .p b{letter-spacing:0;font-weight:540}
+.chip{padding:5px 7px}.chip.mini{min-width:32px}
+.chip svg,.rail .p svg{width:13px;height:13px}
+.go{padding:6px 9px;color:var(--cream2)}
+.row.best .go{background:var(--wire2);border-color:transparent;color:var(--cream)}
+.row.best .go:hover{background:var(--blue);color:#fff}
+.chip.fl{font-size:13px}
+.seg .chip[aria-pressed="true"]{background:var(--wire2);border-color:var(--wire2);color:var(--cream)}
+.chip.sos{font-weight:680}
+.rail .n,.rail .raz,.anbar .t,.foot .st{font-size:11px;letter-spacing:0}
+.gwrap button,.tiroir .lignes .f,.tiroir select,.tiroir .lignes input,.filt .f,.filt select,.filt input{font-size:12px;letter-spacing:0}
+.tiroir .tt{font-size:11.5px}.tiroir .tt i{letter-spacing:0}
+.ecells button{font-size:11.5px;height:26px}
+.hint2,.gwrap .vide{font-size:12px}
+.sosbar .t,.reqbar .t{font-size:15px;font-stretch:88%}
+.sosbar button,.reqbar button{font-size:11.5px}
+.empty{font-size:13.5px}.empty b{font-size:17px;font-weight:700;color:var(--cream)}
+.empty .ouvrir{font-size:13px;letter-spacing:0;border-radius:8px}
+.row .joueEtq,.row .miss,.serie{font-size:11px;letter-spacing:0}
+.toast{font-size:12.5px;letter-spacing:0}
+.cote>span,.ctp i,.via i{font-size:11.5px}
+.qrw .u,.qrw .md{font-size:11.5px;letter-spacing:0}
+.chip .badge{font-size:10px}
+
+/* la reglette */
+body[data-densite="barre"] .ref .t{font-size:16px;letter-spacing:0;line-height:1.15}
+body[data-densite="barre"] .ref .m{font-size:12px;margin-top:3px;gap:12px}
+body[data-densite="barre"] .ref .m span:nth-child(2) i{font-size:16px}
+/* sans son etiquette, un « 6 » rouge ne dit rien a personne */
+body[data-densite="barre"] .ref .m span:nth-child(3):not(#refD){display:none}
+body[data-densite="barre"] .n,body[data-densite="barre"] .row.best .n{font-size:13.5px}
+body[data-densite="barre"] .mm{font-size:11.5px;margin-top:0}
+body[data-densite="barre"] .sc{font-size:19px}
+body[data-densite="barre"] .bpmc b{font-size:16px}
+body[data-densite="barre"] .bpmc s{font-size:10.5px;margin-top:0}
+
+/* de loin */
+body[data-densite="loin"] .ref .t{font-size:20px}
+body[data-densite="loin"] #refD{font-size:14px}body[data-densite="loin"] #refD i{font-size:16px}
+body[data-densite="loin"] .row.tempo .n{letter-spacing:-.015em}
+body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .n{font-weight:800;font-stretch:70%;letter-spacing:-.02em;line-height:.98}
+body[data-densite="loin"] .row.tempo:is(.best,.sos:first-child) .mm{font-size:18px}
+body[data-densite="loin"] .row.tempo .mm{font-size:14.5px}
+body[data-densite="loin"] .gros b{font-weight:760}
+body[data-densite="loin"] .gros em{font-size:12px;letter-spacing:0;text-transform:none}
+body[data-densite="loin"] .row.tempo .go{font-size:14px}
+/* les etiquettes : la tonalite et le tempo se reconnaissent seuls */
+.ref .m span:nth-child(1) em,.ref .m span:nth-child(2) em{display:none}
+.ref .m span:nth-child(3) em,body[data-densite="loin"] .gros em{display:inline-block;text-transform:lowercase}
+.ref .m span:nth-child(3) em::first-letter,body[data-densite="loin"] .gros em::first-letter{text-transform:uppercase}
+.ref .m>span{white-space:nowrap}
+.ref .m span:nth-child(1) i{font-size:15px;font-weight:700}
+body[data-densite="loin"] .gros em{display:block;font-weight:480;font-stretch:100%}
+body[data-densite="loin"] .gros b:nth-child(2) em{text-transform:none}
+.ref .t,.n{word-spacing:.05em}
+.chip.sos{border-color:color-mix(in srgb,var(--redTxt) 42%,transparent)}
+
+/* le meme gris que le site, de jour comme de nuit */
+:root{--cream:#ECEEF1;--cream2:#A3A8B2;--cream3:#8A909B}
+[data-theme="jour"]{--deep:#E8EAEE;--deep2:#F4F5F7;--deep3:#DFE2E7;--carte:#FCFCFD;--best:#FFFFFF;
+  --cream:#121418;--cream2:#474C55;--cream3:#585D67;--dim:#686D77;--wire:#D6DADF;--wire2:#C3C8D0}
+/* la place : l'allemand et le portugais ont des mots plus longs */
+.foot{gap:3px;padding:7px 6px}.foot .chip{padding:5px 6px}.foot .chip.mini{min-width:29px}.foot .chip.fl{padding:4px 9px}
+#btnBulle{gap:4px}
+body[data-densite="loin"] .mc{display:none}
+body[data-densite="barre"] .row:not(:hover):not(:focus-within) .mc:not([aria-pressed="true"]){display:none}
+body[data-densite="barre"] .mm .fx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* rien sur le deck : une phrase, pas une rangee de tirets */
+.ref:not(.live) :is(.t,.a,.m,.strip,.striplbl){display:none!important}
+.ref:not(.live) .top .lbl{font-size:14px;color:var(--cream2)}
 </style></head><body>
 
 <div class="grip">
