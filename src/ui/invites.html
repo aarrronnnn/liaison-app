@@ -24,19 +24,15 @@
      passe. Rien a installer, aucun compte, aucune donnee personnelle.
      ============================================================ -->
 <style>
-@font-face{font-family:Anton;src:url('/fonts/anton-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Space Grotesk';src:url('/fonts/grotesk-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Space Grotesk';src:url('/fonts/grotesk-700.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Space Mono';src:url('/fonts/mono-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Space Mono';src:url('/fonts/mono-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Archivo;src:url('/fonts/archivo.woff2') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
   --deep:#101114;--deep2:#17181C;--deep3:#1D1F24;--wire:#26282E;--wire2:#33363E;
-  --cream:#EFEAE0;--cream2:#A9ACB3;--cream3:#8A8E97;
+  --cream:#ECEEF1;--cream2:#AEB3BC;--cream3:#8E949F;
   --blue:#4459FF;--blueTxt:#8390FF;--red:#FF5A42;--green:#3DDC84;
-  --d:Anton,'Arial Narrow',Impact,sans-serif;
-  --b:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;
-  --m:'Space Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --d:Archivo,system-ui,sans-serif;
+  --b:Archivo,-apple-system,system-ui,sans-serif;
+  --m:Archivo,-apple-system,system-ui,sans-serif;
 }
 html{background:var(--deep)}
 body{margin:0 auto;max-width:560px;background:var(--deep);color:var(--cream);font-family:var(--b);
@@ -48,27 +44,27 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 /* ---------- en-tete ---------- */
 .tete{display:flex;align-items:center;gap:10px;margin-bottom:18px}
 .tete svg{width:20px;height:20px;flex:none}
-.tete .mq{font-family:var(--m);font-size:10px;letter-spacing:.3em;color:var(--cream3)}
-.etat{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:var(--m);font-size:10px;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--cream3);white-space:nowrap}
+.tete .mq{font-family:var(--m);font-size:13px;color:var(--cream3)}
+.etat{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:var(--m);font-size:13px;
+  color:var(--cream3);white-space:nowrap}
 .etat i{width:8px;height:8px;border-radius:50%;background:var(--cream3);flex:none}
 .etat.direct{color:var(--green)}
 .etat.direct i{background:var(--green);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pouls 2.2s infinite}
 .etat.ferme{color:var(--red)}
 .etat.ferme i{background:var(--red)}
 @keyframes pouls{0%{box-shadow:0 0 0 0 rgba(61,220,132,.55)}70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
-h1{font-family:var(--d);font-weight:400;font-size:clamp(30px,9vw,42px);line-height:1.02;letter-spacing:.01em;
-  text-transform:uppercase;margin:0 0 8px;overflow-wrap:anywhere}
+h1{font-family:var(--d);font-weight:700;font-stretch:112%;letter-spacing:-.025em;font-size:clamp(28px,8vw,38px);line-height:1.08;
+  margin:0 0 8px;overflow-wrap:anywhere}
 .sous{color:var(--cream2);font-size:15px;margin:0 0 20px}
 
 /* ---------- en ce moment ---------- */
-.encours{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:6px;margin:0 0 18px;
+.encours{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:12px;margin:0 0 18px;
   background:linear-gradient(90deg,rgba(68,89,255,.16),rgba(68,89,255,.03));border:1px solid rgba(68,89,255,.35)}
 .eq{display:flex;align-items:flex-end;gap:3px;height:18px;flex:none}
 .eq span{width:3px;background:var(--blueTxt);border-radius:1px;animation:eq 1s ease-in-out infinite}
 .eq span:nth-child(2){animation-delay:-.35s}.eq span:nth-child(3){animation-delay:-.7s}.eq span:nth-child(4){animation-delay:-.2s}
 @keyframes eq{0%,100%{height:4px}50%{height:18px}}
-.encours .l{font-family:var(--m);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--blueTxt)}
+.encours .l{font-family:var(--m);font-size:13px;color:var(--blueTxt)}
 .encours b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .encours small{display:block;color:var(--cream2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .encours>div{min-width:0}
@@ -77,25 +73,25 @@ h1{font-family:var(--d);font-weight:400;font-size:clamp(30px,9vw,42px);line-heig
 .champ{position:relative}
 .champ svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;
   stroke:var(--cream3);fill:none;stroke-width:2;pointer-events:none}
-#q{width:100%;padding:17px 44px 17px 45px;border-radius:6px;border:1.5px solid var(--wire2);background:var(--deep2);
+#q{width:100%;padding:17px 44px 17px 45px;border-radius:12px;border:1.5px solid var(--wire2);background:var(--deep2);
   color:var(--cream);font-size:17px;font-family:var(--b)}
 #q::placeholder{color:var(--cream3)}
 #q:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(68,89,255,.25)}
 #vider{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;
   background:transparent;color:var(--cream3);font-size:20px;border-radius:50%}
-.info{font-family:var(--m);font-size:11px;color:var(--cream3);margin:9px 2px 0;letter-spacing:.02em}
+.info{font-family:var(--m);font-size:13px;color:var(--cream3);margin:9px 2px 0;}
 
 /* ---------- lignes ---------- */
 .r{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border:1px solid var(--wire);
-  border-radius:6px;margin-top:8px;background:var(--deep2);animation:entre .22s ease-out both}
+  border-radius:12px;margin-top:8px;background:var(--deep2);animation:entre .22s ease-out both}
 @keyframes entre{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .r .tx{min-width:0;flex:1}
 .r b{font-weight:700;font-size:15px;display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r small{display:block;color:var(--cream2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r.libre{border-style:dashed}
 .r.libre small{white-space:normal}
-.go{flex:none;min-width:92px;min-height:44px;font-family:var(--m);font-size:11px;font-weight:700;letter-spacing:.1em;
-  text-transform:uppercase;padding:0 14px;border-radius:5px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;
+.go{flex:none;min-width:92px;min-height:44px;font-family:var(--m);font-size:13px;font-weight:700;
+  padding:0 14px;border-radius:9px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;
   transition:transform .08s,background .15s,border-color .15s}
 .go:active{transform:scale(.95)}
 .go.plus{background:transparent;color:var(--blueTxt);min-width:72px}
@@ -115,7 +111,7 @@ h1{font-family:var(--d);font-weight:400;font-size:clamp(30px,9vw,42px);line-heig
 #msg.vert{background:var(--green);color:#0B1B12}
 
 /* ---------- ma jauge ---------- */
-.jauge{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:12px 14px;border-radius:6px;
+.jauge{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:12px 14px;border-radius:12px;
   background:var(--deep2);border:1px solid var(--wire)}
 .jauge svg{width:34px;height:34px;flex:none;transform:rotate(-90deg)}
 .jauge circle{fill:none;stroke-width:3.5}
@@ -125,16 +121,16 @@ h1{font-family:var(--d);font-weight:400;font-size:clamp(30px,9vw,42px);line-heig
 .jauge .t small{display:block;color:var(--cream3);font-size:12px}
 
 /* ---------- sections ---------- */
-.lbl{font-family:var(--m);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--cream3);
+.lbl{font-family:var(--m);font-size:13px;color:var(--cream3);
   margin:28px 0 4px;display:flex;align-items:center;gap:8px}
 .lbl::after{content:"";flex:1;height:1px;background:var(--wire)}
-.statut{flex:none;font-family:var(--m);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+.statut{flex:none;font-family:var(--m);font-size:13px;
   padding:6px 9px;border-radius:4px;border:1px solid var(--wire2);color:var(--cream2);white-space:nowrap}
 .statut.joue{border-color:var(--green);color:var(--green)}
 .statut.manque{border-color:var(--wire2);color:var(--cream3)}
 .r.joue{border-color:rgba(61,220,132,.45);background:linear-gradient(90deg,rgba(61,220,132,.10),var(--deep2) 70%)}
 .vide{color:var(--cream3);font-size:14px;margin:10px 2px 0}
-.pied{margin-top:34px;font-family:var(--m);font-size:10.5px;color:var(--cream3);line-height:1.9}
+.pied{margin-top:34px;font-family:var(--m);font-size:13px;color:var(--cream3);line-height:1.9}
 .pied a{color:var(--cream2)}
 .ferme-box{margin-top:6px;padding:18px;border:1.5px dashed var(--wire2);border-radius:8px;color:var(--cream2);font-size:15px}
 .ferme-box b{display:block;color:var(--cream);font-size:17px;margin-bottom:4px}
