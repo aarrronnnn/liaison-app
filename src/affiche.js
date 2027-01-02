@@ -24,7 +24,7 @@ function htmlAffiche(o) {
           c: 'Vraag<br>je nummer aan', local: 'Verbind eerst met de wifi van de zaal.' }
   };
   const T = MOTS[o.lang] || MOTS[o.en ? 'en' : 'fr'];
-  const marque = '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M3.4 3.4 10 12l-6.6 8.6" stroke="#1F35D8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.6 3.4 14 12l6.6 8.6" stroke="#E8402A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="#141518"/></svg>';
+  const marque = '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M3.2 3.2C8.4 8 9.9 9.6 12 12c-2.1 2.4-3.6 4-8.8 8.8" stroke="#4459FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.8 3.2C15.6 8 14.1 9.6 12 12c2.1 2.4 3.6 4 8.8 8.8" stroke="#FF5A42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const chevalet = '<div class="ch"><div class="chq">' + svg + '</div><div class="cht">' + T.c + '</div>' +
     (nom ? '<div class="chn">' + nom + '</div>' : '') + '<div class="chm">' + marque + '<span>LIAISON</span></div></div>';
   const html = '<!doctype html><html><head><meta charset="utf-8"><style>' +

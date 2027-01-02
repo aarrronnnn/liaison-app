@@ -121,14 +121,13 @@
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
-  /* La marque : deux chevrons qui se font face, un point au centre. */
+  /* La marque : la meme croix que l'icone et le site, aux memes couleurs. */
   function marque(ctx, x, y, s) {
     const k = s / 24;
     ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
-    ctx.lineWidth = 2.7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = C.bleu2; ctx.beginPath(); ctx.moveTo(3.4, 3.4); ctx.lineTo(10, 12); ctx.lineTo(3.4, 20.6); ctx.stroke();
-    ctx.strokeStyle = C.rose; ctx.beginPath(); ctx.moveTo(20.6, 3.4); ctx.lineTo(14, 12); ctx.lineTo(20.6, 20.6); ctx.stroke();
-    ctx.fillStyle = C.encre; ctx.beginPath(); ctx.arc(12, 12, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#4459FF'; ctx.beginPath(); ctx.moveTo(3.2, 3.2); ctx.bezierCurveTo(8.4, 8, 9.9, 9.6, 12, 12); ctx.bezierCurveTo(9.9, 14.4, 8.4, 16, 3.2, 20.8); ctx.stroke();
+    ctx.strokeStyle = '#FF5A42'; ctx.beginPath(); ctx.moveTo(20.8, 3.2); ctx.bezierCurveTo(15.6, 8, 14.1, 9.6, 12, 12); ctx.bezierCurveTo(14.1, 14.4, 15.6, 16, 20.8, 20.8); ctx.stroke();
     ctx.restore();
   }
 
